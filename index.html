@@ -1107,17 +1107,21 @@ function renderPlanning(){
   el.innerHTML=h;
   el.querySelectorAll('td.day').forEach(td=>td.addEventListener('click',()=>openModal(+td.dataset.e, td.dataset.d)));
 }
+/* Sortie du mois : contrat dont le terme (cfin) tombe dans le mois affiché -> mention « Solde de tout compte » pour la paie */
+function sortieTxt(emp,mk){
+  return (emp.cfin && emp.cfin.slice(0,7)===mk) ? 'Solde de tout compte - sortie le '+emp.cfin.split('-').reverse().join('/') : '';
+}
 function renderSynthese(){
   const lab=MOIS.find(m=>m[0]===mois)[1];
-  let h=`<table><thead><tr><th>Matricule</th><th>Service</th><th>Nom</th><th>Prénom</th><th>Heures travaillées</th><th>dont urgence (h)</th><th>dont complémentaires (h)</th><th>dont dimanches (h)</th><th>dont fériés (h)</th><th>Heures de nuit 21h-6h</th><th>RCN acquis 7% (h)</th><th>RCN pris (j)</th><th>Nuits (nb)</th><th>Séjours (j)</th><th>Séj. nuitée = prime (j)</th><th>Congés payés (j décomptés)</th><th>Arrêt (j)</th><th>Formation (j)</th><th>Autre abs. (j)</th><th>Astreintes (j)</th></tr></thead><tbody>`;
+  let h=`<table><thead><tr><th>Matricule</th><th>Service</th><th>Nom</th><th>Prénom</th><th>Heures travaillées</th><th>dont urgence (h)</th><th>dont complémentaires (h)</th><th>dont dimanches (h)</th><th>dont fériés (h)</th><th>Heures de nuit 21h-6h</th><th>RCN acquis 7% (h)</th><th>RCN pris (j)</th><th>Nuits (nb)</th><th>Séjours (j)</th><th>Séj. nuitée = prime (j)</th><th>Congés payés (j décomptés)</th><th>Arrêt (j)</th><th>Formation (j)</th><th>Autre abs. (j)</th><th>Astreintes (j)</th><th>Sortie</th></tr></thead><tbody>`;
   const tot={h:0,urg:0,comp:0,dim:0,fer:0,hn:0,rcn:0,rcnp:0,nuits:0,sej:0,sejn:0,cp:0,arret:0,formation:0,autre:0,ast:0};
   state.forEach(emp=>{
     if(!datesOf(mois).some(d=>inContrat(emp,d))) return;   // pas sous contrat ce mois-ci : hors extraction
     const c=counters(emp,mois);
     Object.keys(tot).forEach(k=>tot[k]+=c[k]);
-    h+=`<tr><td style="font-family:monospace">${esc(emp.mat||'')}</td><td>${esc(emp.service)}</td><td>${esc(emp.nom)}</td><td>${esc(emp.prenom)}</td><td><b>${fmtH(c.h)}</b></td><td style="color:#C05000;font-weight:${c.urg?'bold':'normal'}">${fmtH(c.urg)}</td><td style="color:#0E7490;font-weight:${c.comp?'bold':'normal'}">${(emp.base<35&&!emp.forfait)?fmtH(c.comp):'—'}</td><td>${fmtH(c.dim)}</td><td>${fmtH(c.fer)}</td><td>${fmtH(c.hn)}</td><td style="color:#5B2D90;font-weight:bold">${isDirection(emp)?'—':fmtH(c.rcn)}</td><td style="color:#5B2D90;font-weight:${c.rcnp?'bold':'normal'}">${c.rcnp}</td><td>${c.nuits}</td><td>${c.sej}</td><td style="color:#0F766E;font-weight:${c.sejn?'bold':'normal'}">${c.sejn}</td><td>${c.cp}</td><td>${c.arret}</td><td>${c.formation}</td><td>${c.autre}</td><td>${c.ast}</td></tr>`;
+    h+=`<tr><td style="font-family:monospace">${esc(emp.mat||'')}</td><td>${esc(emp.service)}</td><td>${esc(emp.nom)}</td><td>${esc(emp.prenom)}</td><td><b>${fmtH(c.h)}</b></td><td style="color:#C05000;font-weight:${c.urg?'bold':'normal'}">${fmtH(c.urg)}</td><td style="color:#0E7490;font-weight:${c.comp?'bold':'normal'}">${(emp.base<35&&!emp.forfait)?fmtH(c.comp):'—'}</td><td>${fmtH(c.dim)}</td><td>${fmtH(c.fer)}</td><td>${fmtH(c.hn)}</td><td style="color:#5B2D90;font-weight:bold">${isDirection(emp)?'—':fmtH(c.rcn)}</td><td style="color:#5B2D90;font-weight:${c.rcnp?'bold':'normal'}">${c.rcnp}</td><td>${c.nuits}</td><td>${c.sej}</td><td style="color:#0F766E;font-weight:${c.sejn?'bold':'normal'}">${c.sejn}</td><td>${c.cp}</td><td>${c.arret}</td><td>${c.formation}</td><td>${c.autre}</td><td>${c.ast}</td><td style="color:#C00000;font-weight:bold;white-space:nowrap">${esc(sortieTxt(emp,mois))}</td></tr>`;
   });
-  h+=`<tr class="tot"><td colspan="4">TOTAL — ${lab}</td><td>${fmtH(tot.h)}</td><td>${fmtH(tot.urg)}</td><td>${fmtH(tot.comp)}</td><td>${fmtH(tot.dim)}</td><td>${fmtH(tot.fer)}</td><td>${fmtH(tot.hn)}</td><td>${fmtH(tot.rcn)}</td><td>${tot.rcnp}</td><td>${tot.nuits}</td><td>${tot.sej}</td><td>${tot.sejn}</td><td>${tot.cp}</td><td>${tot.arret}</td><td>${tot.formation}</td><td>${tot.autre}</td><td>${tot.ast}</td></tr>`;
+  h+=`<tr class="tot"><td colspan="4">TOTAL — ${lab}</td><td>${fmtH(tot.h)}</td><td>${fmtH(tot.urg)}</td><td>${fmtH(tot.comp)}</td><td>${fmtH(tot.dim)}</td><td>${fmtH(tot.fer)}</td><td>${fmtH(tot.hn)}</td><td>${fmtH(tot.rcn)}</td><td>${tot.rcnp}</td><td>${tot.nuits}</td><td>${tot.sej}</td><td>${tot.sejn}</td><td>${tot.cp}</td><td>${tot.arret}</td><td>${tot.formation}</td><td>${tot.autre}</td><td>${tot.ast}</td><td></td></tr>`;
   h+='</tbody></table>';
   document.getElementById('synthese').innerHTML=h;
 }
@@ -1458,15 +1462,15 @@ document.getElementById('btnCsv').onclick=()=>{
   const lab=MOIS.find(m=>m[0]===mois)[1];
   const nf=v=>String(Math.round(v*100)/100).replace('.',',');
   let csv='﻿EVP '+lab+' – NORIA CSH (généré le '+new Date().toLocaleDateString('fr-FR')+')\r\n';
-  csv+='Matricule;Service;Nom;Prénom;Heures travaillées;dont urgence (h);dont complémentaires (h);dont dimanches (h);dont fériés (h);Heures de nuit 21h-6h;RCN acquis 7% (h);RCN pris (j);Nuits (nb);Séjours (j);Séjours avec nuitée = prime (j);Congés payés (j);Arrêt (j);Formation (j);Autre absence (j);Astreintes (j)\r\n';
+  csv+='Matricule;Service;Nom;Prénom;Heures travaillées;dont urgence (h);dont complémentaires (h);dont dimanches (h);dont fériés (h);Heures de nuit 21h-6h;RCN acquis 7% (h);RCN pris (j);Nuits (nb);Séjours (j);Séjours avec nuitée = prime (j);Congés payés (j);Arrêt (j);Formation (j);Autre absence (j);Astreintes (j);Sortie\r\n';
   const tot={h:0,urg:0,comp:0,dim:0,fer:0,hn:0,rcn:0,rcnp:0,nuits:0,sej:0,sejn:0,cp:0,arret:0,formation:0,autre:0,ast:0};
   state.forEach(emp=>{
     if(!datesOf(mois).some(d=>inContrat(emp,d))) return;   // pas sous contrat ce mois-ci : hors extraction
     const c=counters(emp,mois);
     Object.keys(tot).forEach(k=>tot[k]+=c[k]);
-    csv+=[emp.mat?'="'+emp.mat+'"':'',emp.service,emp.nom,emp.prenom,nf(c.h),nf(c.urg),nf(c.comp),nf(c.dim),nf(c.fer),nf(c.hn),nf(c.rcn),c.rcnp,c.nuits,c.sej,c.sejn,c.cp,c.arret,c.formation,c.autre,c.ast].join(';')+'\r\n';
+    csv+=[emp.mat?'="'+emp.mat+'"':'',emp.service,emp.nom,emp.prenom,nf(c.h),nf(c.urg),nf(c.comp),nf(c.dim),nf(c.fer),nf(c.hn),nf(c.rcn),c.rcnp,c.nuits,c.sej,c.sejn,c.cp,c.arret,c.formation,c.autre,c.ast,sortieTxt(emp,mois)].join(';')+'\r\n';
   });
-  csv+=['','TOTAL','','',nf(tot.h),nf(tot.urg),nf(tot.comp),nf(tot.dim),nf(tot.fer),nf(tot.hn),nf(tot.rcn),tot.rcnp,tot.nuits,tot.sej,tot.sejn,tot.cp,tot.arret,tot.formation,tot.autre,tot.ast].join(';')+'\r\n';
+  csv+=['','TOTAL','','',nf(tot.h),nf(tot.urg),nf(tot.comp),nf(tot.dim),nf(tot.fer),nf(tot.hn),nf(tot.rcn),tot.rcnp,tot.nuits,tot.sej,tot.sejn,tot.cp,tot.arret,tot.formation,tot.autre,tot.ast,''].join(';')+'\r\n';
   dl(csv,'EVP_NORIA_'+mois+'.csv','text/csv;charset=utf-8');
 };
 /* ---------- contrôle avant paie ---------- */
