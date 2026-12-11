@@ -1,6 +1,6 @@
 /* Planning NORIA — service worker : met en cache la coquille de l'appli (aucune donnée de planning).
    Réseau d'abord, cache en secours : une nouvelle version est prise dès qu'il y a du réseau. */
-const CACHE = 'noria-planning-v1';
+const CACHE = 'noria-planning-v2';
 const SHELL = ['./', 'index.html', 'msal-browser.min.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {

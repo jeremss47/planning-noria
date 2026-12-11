@@ -963,9 +963,7 @@ function renderDashboard(){
       const fin=new Date(emp.cfin+'T12:00:00');
       const dleft=Math.ceil((fin-new Date())/86400000);
       if(dleft<0){
-        const c=carenceInfo(emp);
-        const limite=c?new Date(c.carEnd):new Date(fin); limite.setDate(limite.getDate()+7); // affiché jusqu'à 7 j après la fin de carence, puis sort du tableau de bord
-        if(new Date()<=limite) cdd.push({emp,txt:`CDD terminé le ${fin.toLocaleDateString('fr-FR')}`+(c?` · carence jusqu'au ${c.carEnd.toLocaleDateString('fr-FR')} avant re-CDD même poste`:''),fin:true});
+        // salarié parti : plus d'alerte au tableau de bord (la carence reste visible sur sa ligne du planning)
       } else if(dleft<=15){
         cdd.push({emp,txt:`CDD se termine le ${fin.toLocaleDateString('fr-FR')} (dans ${dleft} j)`,fin:false});
       }
@@ -1503,9 +1501,9 @@ function couvertureJour(d){
   let raw=[], hasSej=false;
   state.forEach(emp=>{
     const day=emp.days[d];
-    if(day&&day.sej&&!isAbsent(day)) hasSej=true;
-    dayIntervals(emp,d).forEach(([a,b])=>{ raw.push([Math.max(0,a),Math.min(24,b)]); });
-    dayIntervals(emp,dp).forEach(([a,b])=>{ if(b>24) raw.push([0,Math.min(24,b-24)]); });
+    if(day&&day.sej&&!isAbsent(day)&&inContrat(emp,d)) hasSej=true;
+    if(inContrat(emp,d)) dayIntervals(emp,d).forEach(([a,b])=>{ raw.push([Math.max(0,a),Math.min(24,b)]); });
+    if(inContrat(emp,dp)) dayIntervals(emp,dp).forEach(([a,b])=>{ if(b>24) raw.push([0,Math.min(24,b-24)]); });
   });
   raw=raw.filter(([a,b])=>b>a).sort((x,y)=>x[0]-y[0]);
   const merged=[];
@@ -1532,21 +1530,23 @@ function controle(mk){
   });
   state.forEach(emp=>{
     const nm=`${emp.nom} ${emp.prenom}`;
+    if(emp.cfin && emp.cfin<dts[0]) return;   // salarié parti avant ce mois : plus aucune alerte (ses créneaux restants ne sont ni comptés ni considérés comme une couverture)
     // paramétrage
     if(!emp.mat) add('BLOQUANT',nm,'','Matricule manquant — la RH ne pourra pas rapprocher la ligne');
     if(!emp.ctype) add('À vérifier',nm,'','Type de contrat non renseigné');
     if(emp.ctype==='CDD'&&!emp.cfin) add('À vérifier',nm,'','CDD sans date de fin');
     // jours planifiés hors période de contrat (avant le début ou après le terme), y compris dans le mois du terme
     const frDate=s=>s.split('-').reverse().join('/');
-    const horsContrat=dts.filter(d=>emp.days[d]&&((emp.cfin&&d>emp.cfin)||(emp.cdeb&&d<emp.cdeb)));
+    const horsContrat=dts.filter(d=>emp.days[d]&&emp.cdeb&&d<emp.cdeb);   // avant l'arrivée seulement : après le départ, plus d'alerte
     if(horsContrat.length){
       const apercu=horsContrat.slice(0,4).map(frDate).join(', ')+(horsContrat.length>4?`, +${horsContrat.length-4} autre(s)`:'');
-      const borne=emp.cfin&&horsContrat.some(d=>d>emp.cfin)?`terminé le ${frDate(emp.cfin)}`:`débutant le ${frDate(emp.cdeb||'')}`;
+      const borne=`débutant le ${frDate(emp.cdeb||'')}`;
       add('BLOQUANT',nm,horsContrat[0],`${horsContrat.length} jour(s) planifié(s) hors contrat (${borne}) : ${apercu} — à retirer avant l'extraction`);
     }
     let hMois=0, jours=0, absJ=0, mixte=0, hMixte=0;
     dts.forEach(d=>{
       const day=emp.days[d]; if(!day) return;
+      if(!inContrat(emp,d)) return;   // jour hors contrat : ignoré par tous les contrôles
       jours++;
       const ab=isAbsent(day);
       if(ab){
@@ -1568,7 +1568,7 @@ function controle(mk){
       for(let i=1;i<iv.length;i++) if(iv[i][0]<iv[i-1][1]-1e-9) add('BLOQUANT',nm,d,'Créneaux qui se chevauchent — heures comptées deux fois');
       // repos quotidien
       const nx=new Date(d+'T12:00:00'); nx.setDate(nx.getDate()+1);
-      const nk=nx.toISOString().slice(0,10); const nday=emp.days[nk];
+      const nk=nx.toISOString().slice(0,10); const nday=inContrat(emp,nk)?emp.days[nk]:null;
       if(iv.length&&nday&&!isAbsent(nday)&&!nday.sej){
         const iv2=allSlots(nday).map(slotBounds).filter(Boolean);
         if(iv2.length){
@@ -1580,7 +1580,7 @@ function controle(mk){
     });
     if(mixte) add('À vérifier',nm,'',`${mixte} jour(s) avec absence ET créneaux : ${fmtH(Math.round(hMixte*10)/10)} h neutralisées (l'absence prime). Effacer les créneaux si l'absence est confirmée`);
     const jCm=dts.filter(d=>inContrat(emp,d)).length;
-    if(!jours&&emp.ctype!==''&&jCm>0) add('À vérifier',nm,'',`Aucun jour saisi sur ${mk} — sortir ce salarié de l'extraction ?`);
+    if(!jours&&emp.ctype!==''&&jCm>0&&!(emp.cfin&&emp.cfin<=dts[nd-1])) add('À vérifier',nm,'',`Aucun jour saisi sur ${mk} — sortir ce salarié de l'extraction ?`);
     // semaines > 48 h (maximum absolu ; les semaines jusqu'à 48 h sont admises chez NORIA)
     let d0=new Date(dts[0]+'T12:00:00'); d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
     while(d0.toISOString().slice(0,10)<=dts[nd-1]){
@@ -1589,7 +1589,7 @@ function controle(mk){
         const dd=new Date(d0); dd.setDate(dd.getDate()+i);
         const k=dd.toISOString().slice(0,10);
         if(k>=dts[0]&&k<=dts[nd-1]) dedans=true;
-        t+=dayHours(emp.days[k]||{});
+        if(inContrat(emp,k)) t+=dayHours(emp.days[k]||{});
       }
       if(dedans&&t>48.001) add('LÉGAL',nm,d0.toISOString().slice(0,10),`Semaine à ${fmtH(Math.round(t*10)/10)} h — dépasse le maximum absolu de 48 h`);
       d0.setDate(d0.getDate()+7);
