@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1F4E78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planning">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Planning NORIA</title>
+<style>
+:root{
+  --bleu:#1F4E78; --bleu2:#2E75B6; --jaune:#FFF2CC; --vert:#E2EFDA;
+  --orange:#FCD5B4; --gris:#E8E8E8; --rouge:#C00000; --txt:#222;
+}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;color:var(--txt);background:#F7F8FA;font-size:13px}
+header{background:var(--bleu);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;white-space:nowrap}
+header .sub{font-size:11px;opacity:.8}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:30}
+.toolbar select,.toolbar button{font:inherit;padding:6px 10px;border:1px solid #bbb;border-radius:4px;background:#fff;cursor:pointer}
+.toolbar button.primary{background:var(--bleu2);color:#fff;border-color:var(--bleu2)}
+.toolbar button.warn{color:var(--rouge);border-color:var(--rouge)}
+.toolbar .sep{width:1px;height:22px;background:#ddd}
+.toolbar .saved{font-size:11px;color:#2a7d2a;margin-left:auto}
+main{padding:10px 16px 40px}
+.tablewrap{overflow:auto;max-height:calc(100vh - 130px);border:1px solid #ccc;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:max-content}
+th,td{border-right:1px solid #ddd;border-bottom:1px solid #ddd;padding:2px 3px;vertical-align:top}
+thead th{background:var(--bleu);color:#fff;font-size:11px;position:sticky;top:0;z-index:10;text-align:center;min-width:74px}
+thead th.we{background:#3d6a94}
+thead th.fer{background:#B45309}
+th.namecol,td.namecol{position:sticky;left:0;background:#F2F2F2;z-index:5;min-width:150px;max-width:170px;text-align:left;border-right:2px solid #999}
+thead th.namecol{z-index:20;background:var(--bleu)}
+td.namecol .nm{font-weight:bold;font-size:12px}
+td.namecol .svc{font-size:10px;color:#666}
+td.namecol .tot{font-size:11px;color:var(--bleu2);font-weight:bold;margin-top:2px}
+td.day{cursor:pointer;height:52px;min-width:74px;max-width:86px;font-size:11px;text-align:center}
+td.day:hover{outline:2px solid var(--bleu2);outline-offset:-2px}
+td.day.we{background:var(--gris)}
+td.day.fer{background:var(--orange)}
+td.day.hc{background:repeating-linear-gradient(45deg,#f3f3f3 0 6px,#e0e0e0 6px 12px)!important;opacity:.55}
+td.day .slot{white-space:nowrap;border-radius:3px;padding:0 2px}
+td.day .slot.h-matin{background:#D6E8FF;color:#1F4E78}
+td.day .slot.h-jour{background:#D7EFD7;color:#1E5B1E}
+td.day .slot.h-soir{background:#FFEFB8;color:#7a5c00}
+td.day .slot.h-autre{background:#E9ECF1;color:#444}
+td.day .slot.h-continu{background:#C9D8F0;color:#1F3864;font-weight:bold}
+td.day .slot.nuit{background:#E4D9F5;color:#5B2D90;font-weight:bold}
+td.day .slot.urg{color:#fff;font-weight:bold;background:#E8590C;box-shadow:0 0 0 1px #B23A00 inset}
+td.day .slot.comp,.slot.comp{color:#fff;font-weight:bold;background:#0E7490;box-shadow:0 0 0 1px #0B5A70 inset}
+td.day .slot.comp::before{content:"COMP ";font-size:9px;letter-spacing:.5px}
+td.day .slot.urg::before{content:"URG ";font-size:9px;letter-spacing:.5px}
+td.day.has-urg{outline:2px solid #E8590C;outline-offset:-2px;background:#FFF1E6!important}
+.badge.abs.a-cp{background:#C6E0B4;color:#274e13}
+.badge.abs.a-arret{background:#F4B6B6;color:#8a1414}
+.badge.abs.a-formation{background:#BDD7EE;color:#1F4E78}
+.badge.abs.a-rtt{background:#D9D2E9;color:#4a3573}
+.badge.abs.a-rcn{background:#E4D9F5;color:#5B2D90;font-weight:bold}
+.badge.sej{background:#B7E1DD;color:#0F5F58;font-weight:bold}
+.badge.sejn{background:#0F766E;color:#fff;font-weight:bold}
+#printZone{display:none}
+.rel{page-break-after:always;font:11px Arial;color:#222}
+.rel h2{font:bold 15px Arial;color:#1F4E78;margin:0 0 2px}
+.rel .sub{font-size:11px;color:#555;margin-bottom:8px}
+.rel table{border-collapse:collapse;width:100%}
+.rel th{background:#1F4E78;color:#fff;font:bold 10px Arial;padding:3px 4px;border:1px solid #999;text-align:center}
+.rel td{border:1px solid #bbb;padding:2px 4px;font:10.5px Arial;text-align:center}
+.rel td.l{text-align:left}
+.rel tr.we td{background:#F2F2F2}
+.rel tr.fer td{background:#FCD5B4}
+.rel tr.tot td{background:#FFF2CC;font-weight:bold}
+.rel .cumul{margin-top:8px;font-size:10.5px}
+.rel .cumul td{border:1px solid #bbb;padding:3px 6px}
+.rel .sig{margin-top:14px;font-size:10px;color:#555;display:flex;justify-content:space-between}
+.rel .sig div{width:45%;border-top:1px solid #999;padding-top:4px}
+.wkpage{page-break-after:always}
+.wkpage h2{font:bold 15px Arial;color:#1F4E78;margin:0 0 6px}
+.wkpage table{border-collapse:collapse;width:100%}
+.wkpage th{background:#1F4E78;color:#fff;font:bold 11px Arial;padding:4px;border:1px solid #999}
+.wkpage th.we{background:#3d6a94}
+.wkpage th.fer{background:#B45309}
+.wkpage td{border:1px solid #999;padding:3px;font:11px Arial;vertical-align:top;text-align:center}
+.wkpage td.nm{text-align:left;font-weight:bold;width:120px;background:#F2F2F2}
+.wkpage td.we{background:#ECECEC}
+.wkpage td.fer{background:#FCD5B4}
+.wkpage td.tot{font-weight:bold;background:#FFF2CC;width:46px}
+#annualisation table{width:auto}
+#annualisation th{background:var(--bleu);color:#fff;padding:6px 8px;font-size:11px}
+#annualisation td{padding:4px 8px;text-align:center;font-size:12px;background:#fff}
+#annualisation td:nth-child(-n+2){text-align:left}
+#annualisation tr.tot td{background:var(--jaune);font-weight:bold}
+#annualisation input{width:52px;font:inherit;text-align:center;border:1px solid #F0B429;background:#FFF8E1;border-radius:3px}
+.ecart-pos{color:#B45309;font-weight:bold}
+.ecart-neg{color:#1D6F42;font-weight:bold}
+.badge{display:inline-block;border-radius:3px;padding:0 3px;font-size:10px;margin-top:1px}
+.badge.abs{background:#F8CBAD;color:#7a3300}
+.badge.ast{background:#DDEBF7;color:var(--bleu);font-weight:bold}
+.badge.rh{background:#E5E7EB;color:#6B7280;font-weight:bold;letter-spacing:.5px}
+.badge.rh.man{background:#6B7280;color:#fff}
+.badge.note{background:#eee;color:#555}
+td.hcell{font-weight:bold;text-align:center;background:var(--jaune);font-size:11px;min-width:34px}
+tr.totrow td{background:var(--jaune);font-weight:bold;position:sticky;bottom:0;border-top:2px solid var(--bleu)}
+/* Synthèse */
+#synthese table{width:auto}
+#synthese th{background:var(--bleu);color:#fff;padding:6px 10px;font-size:12px}
+#synthese td{padding:5px 10px;text-align:center;font-size:12px;background:#fff}
+#synthese td:nth-child(-n+3){text-align:left}
+#synthese tr.tot td{background:var(--jaune);font-weight:bold}
+/* Modal */
+#ovl{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center}
+#ovl.on{display:flex}
+#modal{background:#fff;border-radius:8px;padding:18px;width:360px;max-width:94vw;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#modal h3{margin:0 0 4px;font-size:14px;color:var(--bleu)}
+#modal .dt{font-size:12px;color:#666;margin-bottom:10px}
+#modal label{display:block;font-size:11px;color:#555;margin-top:8px}
+#modal input[type=text],#modal select{width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px}
+#modal input.bad{border-color:var(--rouge);background:#fdecec}
+#modal .chk{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px}
+#modal .btns{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+#modal .btns button{font:inherit;padding:6px 14px;border-radius:4px;border:1px solid #bbb;background:#fff;cursor:pointer}
+#modal .btns .ok{background:var(--bleu2);color:#fff;border-color:var(--bleu2)}
+#modal .hint{font-size:10px;color:#888;margin-top:6px}
+.legend{font-size:11px;color:#555;padding:6px 16px}
+.legend span{margin-right:14px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:3px}
+.printhead{display:none}
+/* ---------- mode téléphone ---------- */
+#mobile{display:none}
+.mbar{display:flex;gap:6px;align-items:center;padding:8px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:20}
+.mbar select,.mbar button{font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:6px;background:#fff}
+.mbar .nav{min-width:44px;font-size:18px;font-weight:bold}
+.mday{background:#fff;border:1px solid #ddd;border-radius:8px;margin:8px;overflow:hidden}
+.mday.we{background:#F5F5F5}
+.mday.fer{border-color:#B45309}
+.mday h4{margin:0;padding:8px 10px;font-size:13px;background:#1F4E78;color:#fff;display:flex;justify-content:space-between}
+.mday.we h4{background:#3d6a94}
+.mday.fer h4{background:#B45309}
+.mrow{display:flex;gap:8px;padding:7px 10px;border-top:1px solid #eee;align-items:center;font-size:13px}
+.mrow .who{flex:1;font-weight:bold;min-width:96px}
+.mrow .what{flex:2;text-align:right}
+.mrow .what .slot{display:inline-block;margin-left:3px}
+.mempty{padding:14px;text-align:center;color:#999;font-size:13px}
+.mtot{padding:8px 10px;font-size:12px;background:#FFF2CC;font-weight:bold;text-align:right}
+@media (max-width:820px){
+  body.mob header h1{font-size:14px}
+  body.mob header .sub{display:none}
+  body.mob .toolbar,body.mob .legend,body.mob main>.tablewrap{display:none!important}
+  body.mob #mobile{display:block}
+}
+#btnVueMob{display:none}
+@media (max-width:820px){#btnVueMob{display:inline-block}}
+.panel{position:absolute;top:44px;background:#fff;border:1px solid #bbb;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:10px;z-index:50;max-height:60vh;overflow:auto;min-width:260px}
+.panel label{display:flex;gap:6px;align-items:center;font-size:12px;padding:3px 2px;cursor:pointer}
+.panel .pbtns{display:flex;gap:6px;margin-bottom:6px}
+.panel .pbtns button{font-size:11px;padding:3px 8px}
+#gestTable td{padding:3px}
+#gestTable input{font:inherit;padding:4px;border:1px solid #bbb;border-radius:3px}
+#gestTable input.gnom{width:100px}#gestTable input.gpre{width:90px}#gestTable input.gsvc{width:130px}#gestTable input.gbase{width:48px}#gestTable input.gmat{width:64px}
+.delbtn{color:#C00000;border:1px solid #C00000;background:#fff;border-radius:3px;cursor:pointer;font-size:11px;padding:2px 7px}
+@media print{
+  html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,.toolbar,.legend{display:none!important}
+  .printhead{display:block;font:bold 14px Arial;color:#1F4E78;margin:0 0 6px}
+  body{background:#fff}
+  .tablewrap{max-height:none;overflow:visible;border:none}
+  main{padding:0}
+  td.day{height:auto}
+  @page{size:A3 landscape;margin:8mm}
+  body.pw main>.tablewrap{display:none!important}
+  body.pw #printZone{display:block}
+  body.pw{--pw:1}
+}
+@page pw{size:A4 landscape}
+
+/* ---------- version web installable ---------- */
+header{padding-top:calc(10px + env(safe-area-inset-top))}
+#loginOvl{position:fixed;inset:0;z-index:1000;background:#1F4E78;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#loginOvl h2{margin:0;font-size:22px}
+#loginOvl p{margin:0;font-size:13px;opacity:.85;max-width:320px}
+#loginBtn{font:inherit;font-size:15px;font-weight:bold;padding:12px 22px;border-radius:8px;border:none;background:#fff;color:#1F4E78;cursor:pointer;display:none}
+#loginMsg{font-size:12px;color:#FFD9A0;min-height:16px;max-width:320px}
+#mFoot{padding:10px 10px calc(14px + env(safe-area-inset-bottom));font-size:11px;color:#666;text-align:center}
+#mFoot button{font:inherit;padding:6px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;margin-top:6px}
+#mStatus{font-weight:bold;margin-bottom:4px;min-height:14px}
+.mrow[data-e]{cursor:pointer}
+.mrow[data-e]:active{background:#EEF4FB}
+@media (max-width:820px){#modal{max-height:92vh;overflow:auto}#modal input[type=text],#modal select{font-size:16px}}
+
+/* ---------- téléphone : planning d'abord ---------- */
+@media (max-width:820px){
+  body.mob{font-size:15px;background:#F2F4F7}
+  body.mob header,body.mob #dashboard{display:none!important}
+  body.mob main{padding:0}
+  body.mob #alerteBanner{padding:10px 14px;font-size:13px}
+  #mTop{position:sticky;top:0;z-index:20;background:#1F4E78;padding-top:env(safe-area-inset-top);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  #mTop .mbar{position:static;background:transparent;border:none;padding:8px 10px}
+  #mTop .mnav{padding-bottom:2px}
+  #mTop .mbar button,#mTop .mbar select{min-height:44px;font-size:15px;border:none;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;padding:8px 12px}
+  #mTop .mbar select{flex:1;min-width:0;background:#fff;color:#1F4E78;font-weight:bold}
+  #mTop .mbar .nav{min-width:52px;font-size:26px;line-height:1}
+  #mTop #mToday.on,#mTop #mSem.on{background:#fff;color:#1F4E78;font-weight:bold}
+  #mDateLbl{flex:1;position:relative;text-align:center;color:#fff;font-size:18px;font-weight:bold;min-height:44px;display:flex;align-items:center;justify-content:center}
+  #mDateLbl span::first-letter{text-transform:uppercase}
+  #mDateLbl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none}
+  #mStatus{font-size:11px;font-weight:normal;text-align:center;padding:0 10px 6px;min-height:0;margin:0;color:#CFE3F5!important}
+  .mday{margin:10px;border-radius:12px;border:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .mday h4{padding:10px 14px;font-size:15px}
+  .mrow{min-height:54px;padding:10px 14px;font-size:15px}
+  .mrow .who{min-width:110px}
+  .mrow .what .slot,.mrow .what .badge{font-size:14px;padding:3px 6px;border-radius:6px}
+  .mrow.off .who{font-weight:normal;color:#777}
+  .mrow.off .what{color:#2E75B6;font-size:20px}
+  .msub{padding:6px 14px;font-size:11px;color:#888;background:#FAFAFA;border-top:1px solid #eee;text-transform:uppercase;letter-spacing:.04em}
+  .mtot{padding:10px 14px;font-size:13px}
+  body.mob #ovl{align-items:flex-end}
+  body.mob #modal{width:100%;max-width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(12px + env(safe-area-inset-bottom))}
+  body.mob #modal h3{font-size:18px}
+  body.mob #modal .dt{font-size:14px}
+  body.mob #modal label{font-size:13px;margin-top:10px}
+  body.mob #modal input[type=text],body.mob #modal select{font-size:16px;padding:11px;border-radius:8px}
+  body.mob #modal .chk{font-size:14px;margin-top:14px}
+  body.mob #modal .chk input{width:22px;height:22px}
+  body.mob #modal .btns{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;margin-top:10px;flex-wrap:wrap}
+  body.mob #modal .btns button{flex:1;min-height:48px;font-size:15px;border-radius:10px}
+  body.mob #modal .btns .ok{flex-basis:100%;order:-1;font-weight:bold}
+}
+#mChips{display:none}
+body.mob #mChips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+#mChips button{font:inherit;font-size:15px;min-height:42px;padding:8px 12px;border-radius:999px;border:1px solid #2E75B6;background:#EEF4FB;color:#1F4E78}
+#mChips button.alt{border-color:#999;background:#F3F3F3;color:#444}
+</style>
+</head>
+<body>
+<div id="loginOvl">
+  <h2>Planning NORIA</h2>
+  <p>Accès réservé à la direction. Connectez-vous avec votre compte Microsoft NORIA.</p>
+  <button id="loginBtn">Se connecter avec Microsoft</button>
+  <div id="loginMsg">Chargement…</div>
+</div>
+<header>
+  <h1>Planning NORIA 2026</h1>
+  <span class="sub">Maison Champagné-Saint-Hilaire (CSH) · compteurs EVP automatiques · données Kelio du 23/06/2026</span>
+</header>
+<div id="alerteBanner" style="display:none;background:#F4B6B6;color:#8a1414;padding:8px 16px;font-weight:bold;align-items:center;gap:8px;cursor:pointer">⚠ <span class="txt"></span></div>
+<div class="toolbar">
+  <button id="btnDash" class="primary">🏠 Tableau de bord</button>
+  <div class="sep"></div>
+  <select id="selMois"></select>
+  <div class="sep"></div>
+  <button id="btnPlanning">Planning</button>
+  <button id="btnSynthese">Synthèse EVP</button>
+  <button id="btnAnnuel">Annualisation</button>
+  <div class="sep"></div>
+  <button id="btnCsv">⬇ Export EVP (CSV)</button>
+  <button id="btnAbs">⬇ Absences (CSV)</button>
+  <button id="btnCtrl" style="border-color:#B45309;color:#B45309;font-weight:bold">🔍 Contrôle avant paie</button>
+  <button id="btnJson">⬇ Sauvegarde (JSON)</button>
+  <button id="btnImport">⬆ Importer</button>
+  <input type="file" id="fileImport" accept=".json" style="display:none">
+  <button id="btnPrint">🖨 Imprimer / PDF</button>
+  <div class="sep"></div>
+  <div style="position:relative">
+    <button id="btnFiltre">👥 Salariés affichés</button>
+    <div id="filtrePanel" class="panel" style="display:none"></div>
+  </div>
+  <button id="btnCycle">🔁 Dérouler un cycle</button>
+  <button id="btnTpl">📋 Modèles</button>
+  <button id="btnCopy">⧉ Copier/Coller</button>
+  <button id="btnGest">⚙ Gérer les salariés</button>
+  <div class="sep"></div>
+  <button id="btnJournal">🕘 Historique</button>
+  <button id="btnBackup">🕓 Versions précédentes</button>
+  <button id="btnCloud">☁ Fichier partagé</button>
+  <button id="btnReset" class="warn">Réinitialiser (export Kelio)</button>
+  <span class="saved" id="cloudStatus" style="margin-left:auto"></span>
+  <span class="saved" id="savedMsg" style="margin-left:8px"></span>
+</div>
+<div class="legend">
+  <span><i style="background:#D6E8FF"></i>Matin</span>
+  <span><i style="background:#D7EFD7"></i>Journée</span>
+  <span><i style="background:#FFEFB8"></i>Soir / après-midi</span>
+  <span><i style="background:#E4D9F5"></i>Nuit</span>
+  <span><i style="background:#C9D8F0"></i>Présence continue 24h</span>
+  <span><i style="background:var(--gris)"></i>Week-end</span>
+  <span><i style="background:var(--orange)"></i>Férié</span>
+  <span><i style="background:#C6E0B4"></i>CP</span>
+  <span><i style="background:#F4B6B6"></i>Arrêt</span>
+  <span><i style="background:#BDD7EE"></i>Formation</span>
+  <span><i style="background:#E4D9F5"></i>RCN pris (repos compensateur nuit)</span>
+  <span><i style="background:#DDEBF7"></i>AST</span>
+  <span><i style="background:#E5E7EB"></i>RH = repos hebdomadaire (2 jours consécutifs par semaine, automatique)</span>
+  <span style="color:#5B2D90;font-weight:bold">21:00/09:00+</span> = nuit comptée 12 h le jour de départ
+  <span><i style="background:#0E7490"></i><b style="color:#0E7490">COMP</b> = heures complémentaires (temps partiel), payées à part, hors annualisation</span>
+  <span><i style="background:#E8590C"></i><b style="color:#E8590C">URGENCE</b> = heures d'urgence, case encadrée orange (comptées dans les heures + compteur dédié)</span>
+  <span><b style="color:#5B2D90">RCN</b> = repos compensateur : 7 % des heures 21h-6h, hors Direction</span>
+  <span><i style="background:#B7E1DD"></i><b style="color:#0F766E">SÉJOUR</b> = 12 h forfait/jour ; <i style="background:#0F766E"></i>avec nuitée = 12 h + prime (compteur dédié)</span>
+  <span>· Cliquer sur une case pour modifier.</span>
+</div>
+<main>
+  <div id="dashboard" style="display:none;padding:2px"></div>
+  <div id="planning" class="tablewrap" style="display:none"></div>
+  <div id="synthese" class="tablewrap" style="display:none"></div>
+  <div id="annualisation" class="tablewrap" style="display:none"></div>
+  <div id="printZone"></div>
+</main>
+<div id="mobile">
+  <div id="mTop">
+    <div class="mbar mnav">
+      <button class="nav" id="mPrev" aria-label="Précédent">‹</button>
+      <div id="mDateLbl"><span id="mDateTxt"></span><input type="date" id="mDateInput" aria-label="Choisir une date"></div>
+      <button class="nav" id="mNext" aria-label="Suivant">›</button>
+    </div>
+    <div class="mbar mopts">
+      <button id="mToday">Aujourd'hui</button>
+      <button id="mSem">Semaine</button>
+      <select id="mEmp" aria-label="Salarié"></select>
+      <button id="mAll" style="display:none">👥</button>
+    </div>
+    <div id="mStatus"></div>
+  </div>
+  <div id="mContent"></div>
+  <div id="mFoot">
+    <div>Touchez une ligne pour saisir ou modifier. Glissez à gauche ou à droite pour changer de jour.</div>
+    <div id="mWho" style="margin-top:6px"></div>
+    <button id="mLogout">Se déconnecter</button>
+  </div>
+</div>
+<div id="ovlPr" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:400px;max-width:94vw;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 10px;font-size:14px;color:var(--bleu)">Imprimer / PDF</h3>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="radio" name="prMode" value="sem" checked> <b>Semaine par semaine</b> (une page A4 par semaine — lisible pour l'équipe)</label>
+    <div id="prDates" style="display:flex;gap:6px;margin:8px 0 8px 22px;align-items:center">
+      <label style="font-size:11px;color:#555">du</label>
+      <input type="date" id="prFrom" min="2026-07-01" max="2027-12-31" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+      <label style="font-size:11px;color:#555">au</label>
+      <input type="date" id="prTo" min="2026-07-01" max="2027-12-31" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+    </div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px"><input type="radio" name="prMode" value="mois"> Mois affiché (grille complète A3)</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px"><input type="radio" name="prMode" value="simple"> <b>Planning équipe simplifié</b> (à afficher — qui travaille quand, sans motif d'absence ni compteurs)</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:4px"><input type="radio" name="prMode" value="releve"> <b>Relevé d'heures individuel</b> (une page A4 portrait par salarié et par mois, à remettre au salarié)</label>
+    <div id="prReleve" style="display:flex;gap:6px;margin:8px 0 0 22px;align-items:center;flex-wrap:wrap">
+      <select id="prRelEmp" style="flex:2;min-width:160px;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+      <label style="font-size:11px;color:#555">de</label>
+      <select id="prRelFrom" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+      <label style="font-size:11px;color:#555">à</label>
+      <select id="prRelTo" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+    </div>
+    <div style="font-size:10px;color:#888;margin-top:8px">Seuls les salariés cochés dans « 👥 Salariés affichés » sont imprimés. Dans la boîte d'impression : orientation paysage, « Enregistrer au format PDF ».</div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button id="prCancel" style="font:inherit;padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer">Annuler</button>
+      <button id="prOk" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<div id="ovlG" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:920px;max-width:97vw;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 10px;font-size:14px;color:var(--bleu)">Gérer les salariés</h3>
+    <table id="gestTable" style="border-collapse:collapse"></table>
+    <div style="display:flex;gap:8px;margin-top:12px;justify-content:space-between">
+      <button id="gAdd" style="font:inherit;padding:6px 12px;border:1px solid var(--bleu2);color:var(--bleu2);background:#fff;border-radius:4px;cursor:pointer">+ Ajouter un salarié</button>
+      <div style="display:flex;gap:8px">
+        <button id="gCancel" style="font:inherit;padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer">Annuler</button>
+        <button id="gOk" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Enregistrer</button>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#888;margin-top:8px">Renommer conserve le planning et les compteurs du salarié. Supprimer efface définitivement son planning (faites une sauvegarde JSON avant si besoin).<br>
+    <b>Rappel droit du travail (CDD)</b> : avant de re-conclure un CDD sur le même poste, délai de carence obligatoire = 1/3 de la durée du contrat (renouvellements inclus) s'il a duré 14 jours ou plus, la moitié s'il a duré moins de 14 jours (art. L.1244-3). Exceptions notamment : remplacement d'un salarié absent (nouvelle absence), emplois saisonniers. L'appli calcule et affiche la carence sous le nom du salarié dès la fin du CDD — faites valider tout renouvellement par Olym'Paie.</div>
+  </div>
+</div>
+<div id="ovlC" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:420px;max-width:94vw;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 4px;font-size:14px;color:var(--bleu)">Dérouler un planning type (cycle)</h3>
+    <div style="font-size:11px;color:#666;margin-bottom:10px">Saisissez d'abord le cycle dans la grille (1 à 8 semaines), puis il sera recopié en boucle jusqu'à la date de fin.</div>
+    <label style="font-size:11px;color:#555">Salarié</label>
+    <select id="cEmp" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+    <label style="font-size:11px;color:#555;margin-top:8px;display:block">Début du cycle (un lundi, déjà rempli dans la grille)</label>
+    <input type="date" id="cStart" min="2026-07-01" max="2027-12-31" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+    <label style="font-size:11px;color:#555;margin-top:8px;display:block">Longueur du cycle</label>
+    <select id="cWeeks" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+      <option value="1">1 semaine</option><option value="2">2 semaines</option><option value="3">3 semaines</option>
+      <option value="4">4 semaines</option><option value="5">5 semaines</option><option value="6">6 semaines</option>
+      <option value="7">7 semaines</option><option value="8">8 semaines</option>
+    </select>
+    <label style="font-size:11px;color:#555;margin-top:8px;display:block">Répéter jusqu'au (jusqu'à un an)</label>
+    <input type="date" id="cUntil" min="2026-07-01" max="2027-12-31" value="2027-06-30" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:10px"><input type="checkbox" id="cOver"> Écraser les jours déjà remplis</label>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button id="cCancel" style="font:inherit;padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer">Annuler</button>
+      <button id="cOk" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Dérouler</button>
+    </div>
+  </div>
+</div>
+<div id="ovlK" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:820px;max-width:97vw;max-height:86vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 id="kTitle" style="margin:0 0 10px;font-size:14px;color:var(--bleu)">Contrôle avant paie</h3>
+    <div id="kBody" style="font-size:12px"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button id="kCsv" style="font:inherit;padding:6px 12px;border:1px solid var(--bleu2);color:var(--bleu2);background:#fff;border-radius:4px;cursor:pointer">⬇ Exporter le rapport</button>
+      <button id="kClose" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Fermer</button>
+    </div>
+  </div>
+</div>
+<div id="ovlJ" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:640px;max-width:97vw;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 10px;font-size:14px;color:var(--bleu)">Historique des modifications</h3>
+    <div id="jBody" style="font-size:12px"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button id="jClose" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Fermer</button>
+    </div>
+  </div>
+</div>
+<div id="ovlB" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:560px;max-width:97vw;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 4px;font-size:14px;color:var(--bleu)">Versions précédentes (sur cet ordinateur)</h3>
+    <div style="font-size:11px;color:#666;margin-bottom:10px">Une version est conservée automatiquement à chaque enregistrement (au plus une toutes les 3 minutes), jusqu'à 12 versions. Restaurer une version prend d'abord une photo de l'état actuel, pour pouvoir revenir en arrière.</div>
+    <div id="bBody" style="font-size:12px"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button id="bClose" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Fermer</button>
+    </div>
+  </div>
+</div>
+<div id="ovlT" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:560px;max-width:96vw;max-height:85vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 4px;font-size:14px;color:var(--bleu)">Plannings types (modèles de 1 à 8 semaines)</h3>
+    <div style="font-size:11px;color:#666;margin-bottom:10px">Créez un modèle à partir de semaines déjà saisies dans la grille, puis appliquez-le à n'importe quel salarié, en boucle, jusqu'à un an.</div>
+    <div id="tplList" style="margin-bottom:12px"></div>
+    <fieldset style="border:1px solid #ddd;border-radius:6px;padding:10px;margin-bottom:12px">
+      <legend style="font-size:11px;color:var(--bleu);font-weight:bold">Créer un modèle</legend>
+      <input type="text" id="tName" placeholder="Nom du modèle (ex. Roulement éduc 4 sem.)" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <select id="tSrcEmp" style="flex:2;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+        <input type="date" id="tSrcStart" min="2026-07-01" max="2027-12-31" title="Lundi de départ" style="flex:2;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+        <select id="tSrcWeeks" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+          <option value="1">1 sem.</option><option value="2">2 sem.</option><option value="3">3 sem.</option><option value="4">4 sem.</option>
+          <option value="5">5 sem.</option><option value="6">6 sem.</option><option value="7">7 sem.</option><option value="8">8 sem.</option>
+        </select>
+      </div>
+      <button id="tCreate" style="font:inherit;margin-top:8px;padding:6px 12px;border:1px solid var(--bleu2);color:var(--bleu2);background:#fff;border-radius:4px;cursor:pointer">Enregistrer ce modèle</button>
+    </fieldset>
+    <fieldset style="border:1px solid #ddd;border-radius:6px;padding:10px">
+      <legend style="font-size:11px;color:var(--bleu);font-weight:bold">Appliquer un modèle</legend>
+      <div style="display:flex;gap:6px">
+        <select id="tApplyTpl" style="flex:2;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+        <select id="tApplyEmp" style="flex:2;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <label style="font-size:11px;color:#555">Démarrer le cycle à la</label>
+        <select id="tApplyWeek" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+        <span style="font-size:10px;color:#888">(décalage de phase : pour faire tourner le même roulement entre plusieurs salariés)</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <label style="font-size:11px;color:#555">du</label>
+        <input type="date" id="tApplyStart" min="2026-07-01" max="2027-12-31" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+        <label style="font-size:11px;color:#555">au</label>
+        <input type="date" id="tApplyUntil" min="2026-07-01" max="2027-12-31" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+      </div>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" id="tApplyOver"> Écraser les jours déjà remplis</label>
+      <button id="tApply" style="font:inherit;margin-top:8px;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Appliquer en boucle</button>
+    </fieldset>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px">
+      <button id="tClose" style="font:inherit;padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer">Fermer</button>
+    </div>
+  </div>
+</div>
+<div id="ovlP" style="position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:100;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:8px;padding:18px;width:440px;max-width:94vw;box-shadow:0 8px 30px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 4px;font-size:14px;color:var(--bleu)">Copier / coller une grille horaire</h3>
+    <div style="font-size:11px;color:#666;margin-bottom:10px">Copie telle quelle une période d'un salarié vers un salarié (ou lui-même), à partir d'une date de destination.</div>
+    <label style="font-size:11px;color:#555">Copier depuis</label>
+    <select id="pSrcEmp" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+    <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+      <label style="font-size:11px;color:#555">du</label>
+      <input type="date" id="pFrom" min="2026-07-01" max="2027-12-31" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+      <label style="font-size:11px;color:#555">au</label>
+      <input type="date" id="pTo" min="2026-07-01" max="2027-12-31" style="flex:1;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+    </div>
+    <label style="font-size:11px;color:#555;margin-top:8px;display:block">Coller vers</label>
+    <select id="pDstEmp" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px"></select>
+    <label style="font-size:11px;color:#555;margin-top:6px;display:block">à partir du</label>
+    <input type="date" id="pDstStart" min="2026-07-01" max="2027-12-31" style="width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px">
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:8px"><input type="checkbox" id="pOver" checked> Écraser les jours déjà remplis</label>
+    <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+      <button id="pCancel" style="font:inherit;padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer">Annuler</button>
+      <button id="pOk" style="font:inherit;padding:6px 14px;border:1px solid var(--bleu2);background:var(--bleu2);color:#fff;border-radius:4px;cursor:pointer">Coller</button>
+    </div>
+  </div>
+</div>
+<div id="ovl">
+  <div id="modal">
+    <h3 id="mTitle"></h3>
+    <div class="dt" id="mDate"></div>
+    <div id="mChips"></div>
+    <label>Créneau 1 <span style="color:#999">(HH:MM/HH:MM, nuit : ajouter +)</span></label>
+    <input type="text" id="s0" placeholder="ex. 09:00/21:00 ou 21:00/09:00+">
+    <label>Créneau 2</label>
+    <input type="text" id="s1">
+    <label>Créneau 3</label>
+    <input type="text" id="s2">
+    <label style="color:#C05000;font-weight:bold">Créneau URGENCE <span style="font-weight:normal;color:#999">(même format)</span></label>
+    <input type="text" id="su" style="border-color:#C05000;background:#FFF6F0">
+    <div id="compBloc"><label style="color:#0E7490;font-weight:bold">Créneau HEURES COMPLÉMENTAIRES <span style="font-weight:normal;color:#999">(temps partiel — même format)</span></label>
+    <input type="text" id="sc" style="border-color:#0E7490;background:#EEF8FA"></div>
+    <label>Absence</label>
+    <select id="mAbs">
+      <option value="">— Aucune —</option>
+      <option>Congés payés</option>
+      <option>ARRET</option>
+      <option>Formation</option>
+      <option>RTT</option>
+      <option>RCN</option>
+      <option>Absence autre</option>
+    </select>
+    <label style="color:#0F766E;font-weight:bold">Séjour <span style="font-weight:normal;color:#999">(12 h forfait / jour)</span></label>
+    <select id="mSej">
+      <option value="">— Aucun —</option>
+      <option value="1">Séjour sans nuitée (12 h)</option>
+      <option value="2">Séjour avec nuitée (12 h + prime)</option>
+    </select>
+    <div class="chk"><input type="checkbox" id="mAst"><label for="mAst" style="margin:0">Astreinte (AST)</label></div>
+    <div class="chk"><input type="checkbox" id="mRh"><label for="mRh" style="margin:0">Forcer ce jour en repos hebdomadaire (RH) <span style="color:#999">— sinon calculé automatiquement</span></label></div>
+    <label>Note (info libre, sans effet sur les compteurs)</label>
+    <input type="text" id="mNote">
+    <div class="hint">Une absence met la journée à 0 h travaillée et alimente le compteur de jours correspondant.</div>
+    <div class="btns">
+      <button id="mClear">Vider la journée</button>
+      <button id="mCancel">Annuler</button>
+      <button id="mOk" class="ok">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="msal-browser.min.js"></script>
+<script>
+const KELIO = [];
+const LSKEY = 'noria_planning_2026_v2';
+const MOIS = [
+  ['2026-07','Juillet 2026',31],['2026-08','Août 2026',31],['2026-09','Septembre 2026',30],
+  ['2026-10','Octobre 2026',31],['2026-11','Novembre 2026',30],['2026-12','Décembre 2026',31],
+  ['2027-01','Janvier 2027',31],['2027-02','Février 2027',28],['2027-03','Mars 2027',31],
+  ['2027-04','Avril 2027',30],['2027-05','Mai 2027',31],['2027-06','Juin 2027',30],
+  ['2027-07','Juillet 2027',31],['2027-08','Août 2027',31],['2027-09','Septembre 2027',30],
+  ['2027-10','Octobre 2027',31],['2027-11','Novembre 2027',30],['2027-12','Décembre 2027',31]
+];
+const DMAX = '2027-12-31';
+const FERIES = new Set(['2026-07-14','2026-08-15','2026-11-01','2026-11-11','2026-12-25',
+  '2027-01-01','2027-03-29','2027-05-01','2027-05-06','2027-05-08','2027-05-17',
+  '2027-07-14','2027-08-15','2027-11-01','2027-11-11','2027-12-25']);
+const WD = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
+const SLOT_RE = /^(\d{1,2}):(\d{2})\/(\d{1,2}):(\d{2})(\+?)$/;
+const ABS_KEYS = ['congé','conge','arret','arrêt','formation','maladie','absen','rtt','rcn','repos comp'];
+
+const DEFAULTS = [];
+function applyDefaults(st){
+  for(const emp of st){
+    const nom=(emp.nom||'').toUpperCase(), pre=(emp.prenom||'').toUpperCase();
+    const d = DEFAULTS.find(d=> (d.m && nom.includes(d.m)) || (d.p && pre.includes(d.p)) );
+    if(emp.base===undefined){
+      emp.base = d?d.base:35; emp.forfait = d?d.forfait:0;
+      emp.cp0 = d?d.cp0:0; emp.rtt0 = d?d.rtt0:0;
+    }
+    if(emp.mat===undefined) emp.mat = (d&&d.mat)?d.mat:'';
+    if(emp.ctype===undefined){
+      emp.ctype=(d&&d.ct)?d.ct:''; emp.cdeb=(d&&d.cd)?d.cd:''; emp.cfin=(d&&d.cf)?d.cf:'';
+    }
+    emp.h0=0;                               // compteur d'heures repris à 0 au 01/07/2026 (décision direction : soldes antérieurs non repris)
+    if(emp.cpN1===undefined||emp.cpN===undefined){
+      // répartition N / N-1 du solde CP au 30/06 : par défaut, N = acquis 01/01→30/06 (6 × 2,083 = 12,5 j), N-1 = le reste. À corriger dans l'onglet Annualisation.
+      const tot=+emp.cp0||0;
+      if(d&&d.cpN1!==undefined){ emp.cpN1=d.cpN1; emp.cpN=d.cpN; }
+      else { emp.cpN=Math.round(Math.min(tot,12.5)*100)/100; emp.cpN1=Math.round((tot-emp.cpN)*100)/100; }
+    }
+    if(emp.cpm===undefined) emp.cpm=2.08;   // CP acquis par mois travaillé (2,08 = 25 j/an)
+    if(emp.tx===undefined)  emp.tx = (d&&d.tx)?d.tx:13.94;      // taux horaire brut
+    if(emp.sal===undefined) emp.sal = (d&&d.sal)?d.sal:0;       // salaire forfaitaire mensuel (forfait jours)
+    if(emp.chs===undefined) emp.chs = (d&&d.chs)?d.chs:0.22;    // charges salariales
+    if(emp.chp===undefined) emp.chp = (d&&d.chp)?d.chp:0.42;    // charges patronales
+  }
+  return st;
+}
+function carenceInfo(emp){
+  // délai de carence légal avant re-CDD sur le même poste : 1/3 de la durée si >= 14 j, 1/2 si < 14 j
+  if(emp.ctype!=='CDD'||!emp.cdeb||!emp.cfin) return null;
+  const deb=new Date(emp.cdeb+'T12:00:00'), fin=new Date(emp.cfin+'T12:00:00');
+  const dur=Math.round((fin-deb)/86400000)+1;
+  const cj=dur>=14?Math.ceil(dur/3):Math.ceil(dur/2);
+  const carEnd=new Date(fin); carEnd.setDate(carEnd.getDate()+cj);
+  return {dur,cj,carEnd};
+}
+function contratHTML(emp){
+  if(!emp.ctype) return '';
+  if(emp.ctype==='CDI') return '<div class="svc">CDI</div>';
+  let txt=emp.ctype;
+  if(!emp.cfin) return `<div class="svc">${esc(txt)}</div>`;
+  const fin=new Date(emp.cfin+'T12:00:00');
+  const finTxt=fin.toLocaleDateString('fr-FR');
+  const dleft=Math.ceil((fin-new Date())/86400000);
+  if(dleft<0){
+    const c=carenceInfo(emp);
+    const car=c?` · carence jusqu'au ${c.carEnd.toLocaleDateString('fr-FR')} (${c.cj} j) avant re-CDD même poste`:'';
+    return `<div class="svc" style="color:#C00000;font-weight:bold">${esc(txt)} terminé le ${finTxt}${car}</div>`;
+  }
+  const warn=dleft<=15;
+  return `<div class="svc" style="color:${warn?'#B45309':'#555'};font-weight:${warn?'bold':'normal'}">${esc(txt)} → ${finTxt}${warn?' ⚠ '+dleft+' j':''}</div>`;
+}
+let state = load();
+let mois = '2026-07';
+let vue = 'dashboard';
+function todayKey(){
+  const k=new Date().toISOString().slice(0,10);
+  return (k>='2026-07-01'&&k<=DMAX) ? k : '2026-07-01';
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LSKEY);
+    if(raw){ const st = JSON.parse(raw); if(Array.isArray(st) && st.length) return applyDefaults(st); }
+  }catch(e){}
+  return applyDefaults(JSON.parse(JSON.stringify(KELIO)));
+}
+let saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      localStorage.setItem(LSKEY, JSON.stringify(state));
+      const el=document.getElementById('savedMsg');
+      el.textContent='✔ Enregistré '+new Date().toLocaleTimeString('fr-FR');
+    }catch(e){ document.getElementById('savedMsg').textContent='⚠ Sauvegarde navigateur impossible — exportez en JSON'; }
+    if(typeof pushBackup==='function') pushBackup(false);
+    if(typeof ONLINE!=='undefined' && ONLINE){ if(typeof srvSave==='function') srvSave(); }
+    else if(typeof writeShared==='function') writeShared();
+  },300);
+}
+
+/* ---------- journal des modifications ---------- */
+const JKEY='noria_journal_v1';
+let journal=(()=>{try{const r=localStorage.getItem(JKEY);if(r)return JSON.parse(r);}catch(e){}return [];})();
+function saveJ(){try{localStorage.setItem(JKEY,JSON.stringify(journal));}catch(e){}}
+function logAction(msg){
+  journal.unshift({t:new Date().toISOString(),by:(typeof editorName==='function'?editorName():'?'),msg});
+  if(journal.length>200) journal.length=200;
+  saveJ();
+}
+function renderJournal(){
+  const el=document.getElementById('jBody');
+  if(!journal.length){el.innerHTML='<div style="color:#999">Aucune modification enregistrée pour l\'instant.</div>';return;}
+  let h='<table style="border-collapse:collapse;width:100%"><tr><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Date / heure</th><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Auteur</th><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Action</th></tr>';
+  journal.forEach(e=>{
+    h+=`<tr><td style="padding:3px;border-bottom:1px solid #eee;white-space:nowrap">${new Date(e.t).toLocaleString('fr-FR')}</td><td style="padding:3px;border-bottom:1px solid #eee">${esc(e.by)}</td><td style="padding:3px;border-bottom:1px solid #eee">${esc(e.msg)}</td></tr>`;
+  });
+  h+='</table>';
+  el.innerHTML=h;
+}
+document.getElementById('btnJournal').onclick=()=>{renderJournal();document.getElementById('ovlJ').style.display='flex';};
+document.getElementById('jClose').onclick=()=>document.getElementById('ovlJ').style.display='none';
+document.getElementById('ovlJ').addEventListener('click',e=>{if(e.target.id==='ovlJ')document.getElementById('ovlJ').style.display='none';});
+
+/* ---------- versions précédentes (sauvegardes automatiques locales) ---------- */
+const BKEY='noria_backups_v1';
+let backups=(()=>{try{const r=localStorage.getItem(BKEY);if(r)return JSON.parse(r);}catch(e){}return [];})();
+let lastBackupAt=0;
+function pushBackup(force){
+  const now=Date.now();
+  if(!force && now-lastBackupAt<3*60*1000) return;
+  lastBackupAt=now;
+  try{
+    backups.unshift({t:new Date().toISOString(),data:JSON.stringify({emps:state,templates:(typeof templates!=='undefined'?templates:[]),journal})});
+    if(backups.length>12) backups.length=12;
+    localStorage.setItem(BKEY,JSON.stringify(backups));
+  }catch(e){
+    try{ backups=backups.slice(0,4); localStorage.setItem(BKEY,JSON.stringify(backups)); }catch(e2){}
+  }
+}
+function renderBackups(){
+  const el=document.getElementById('bBody');
+  if(!backups.length){el.innerHTML='<div style="color:#999">Aucune version conservée pour l\'instant.</div>';return;}
+  let h='';
+  backups.forEach((b,i)=>{
+    let n='?'; try{n=(JSON.parse(b.data).emps||[]).length;}catch(e){}
+    h+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #eee">
+      <span style="flex:1">${new Date(b.t).toLocaleString('fr-FR')} <span style="color:#888">(${n} salarié(s))</span></span>
+      <button data-i="${i}" class="restBtn" style="font:inherit;padding:4px 10px;border:1px solid var(--bleu2);color:var(--bleu2);background:#fff;border-radius:4px;cursor:pointer">Restaurer</button></div>`;
+  });
+  el.innerHTML=h;
+  el.querySelectorAll('.restBtn').forEach(btn=>btn.addEventListener('click',()=>restoreBackup(+btn.dataset.i)));
+}
+function restoreBackup(i){
+  const b=backups[i]; if(!b) return;
+  if(!confirm('Restaurer la version du '+new Date(b.t).toLocaleString('fr-FR')+' ?\nLes modifications faites depuis seront perdues (l\'état actuel est d\'abord sauvegardé par sécurité).')) return;
+  pushBackup(true);
+  try{
+    const o=JSON.parse(b.data);
+    state=applyDefaults(o.emps);
+    if(o.templates){templates=o.templates;saveT();}
+    logAction('Restauration de la version du '+new Date(b.t).toLocaleString('fr-FR'));
+    save(); render();
+    document.getElementById('ovlB').style.display='none';
+  }catch(e){ alert('Restauration impossible : fichier de version corrompu.'); }
+}
+document.getElementById('btnBackup').onclick=()=>{renderBackups();document.getElementById('ovlB').style.display='flex';};
+document.getElementById('bClose').onclick=()=>document.getElementById('ovlB').style.display='none';
+document.getElementById('ovlB').addEventListener('click',e=>{if(e.target.id==='ovlB')document.getElementById('ovlB').style.display='none';});
+
+/* ---------- calculs ---------- */
+function slotDur(s){
+  const m = SLOT_RE.exec(s); if(!m) return 0;
+  const a=+m[1]+m[2]/60, b=+m[3]+m[4]/60;
+  if(m[1]==='00'&&m[2]==='00'&&m[3]==='24'&&m[4]==='00') return 24;
+  if(+m[3]===24) return 24-a;
+  return b>a ? b-a : b+24-a;
+}
+function isAbsent(day){ if(!day||!day.a||!day.a.length) return false;
+  return day.a.some(t=>{const l=t.toLowerCase(); return ABS_KEYS.some(k=>l.includes(k));});
+}
+function allSlots(day){ return day ? [...(day.s||[]),...(day.u||[]),...(day.c||[])] : []; }
+function dayHours(day){
+  if(!day||isAbsent(day)) return 0;
+  if(day.sej) return 12; // séjour = forfait 12h (avec ou sans nuitée)
+  const sl=allSlots(day);
+  if(!sl.length) return 0;
+  return Math.round(sl.reduce((t,s)=>t+slotDur(s),0)*100)/100;
+}
+function dayUrg(day){
+  if(!day||!day.u||!day.u.length||isAbsent(day)||day.sej) return 0;
+  return Math.round(day.u.reduce((t,s)=>t+slotDur(s),0)*100)/100;
+}
+function dayComp(day){ // heures complémentaires (temps partiel) : payées à part, exclues de l'annualisation comme l'urgence
+  if(!day||!day.c||!day.c.length||isAbsent(day)||day.sej) return 0;
+  return Math.round(day.c.reduce((t,s)=>t+slotDur(s),0)*100)/100;
+}
+function dayNights(day){
+  if(!day||day.sej) return 0; // la nuitée de séjour est compensée par la prime, pas comptée en nuit
+  if(dayHours(day)<=0) return 0;
+  return allSlots(day).filter(s=>s.endsWith('+')).length;
+}
+function slotNightH(s){ // heures dans la plage 21h-6h
+  const m=SLOT_RE.exec(s); if(!m) return 0;
+  const a=+m[1]+m[2]/60; let b=+m[3]+m[4]/60;
+  const e = b>a ? b : b+24;
+  return Math.max(0,Math.min(e,30)-Math.max(a,21)) + Math.max(0,Math.min(e,6)-a);
+}
+function dayNightH(day){
+  if(!day||day.sej) return 0;
+  if(dayHours(day)<=0) return 0;
+  return Math.round(allSlots(day).reduce((t,s)=>t+slotNightH(s),0)*100)/100;
+}
+const isDirection = emp => (emp.service||'').toLowerCase().includes('direction');
+function slotClass(s){
+  if(!SLOT_RE.test(s)) return 'h-autre';
+  if(s.endsWith('+')) return 'nuit';
+  const m=SLOT_RE.exec(s); const a=+m[1]+m[2]/60; let b=+m[3]+m[4]/60; if(+m[3]===24)b=24;
+  const dur=b-a;
+  if(dur>=20) return 'h-continu';
+  if(a>=12) return 'h-soir';
+  if(a<9 && b<=16.5) return 'h-matin';
+  if(b>=19||dur>=10) return 'h-jour';
+  return 'h-autre';
+}
+function absClass(a){
+  const l=(a||'').toLowerCase();
+  if(l.includes('ongé')||l.includes('onge')) return 'a-cp';
+  if(l.includes('arret')||l.includes('arrêt')) return 'a-arret';
+  if(l.includes('ormation')) return 'a-formation';
+  if(l.includes('rtt')) return 'a-rtt';
+  if(l.includes('rcn')||l.includes('repos comp')) return 'a-rcn';
+  return '';
+}
+function absTypeFull(day){
+  if(!day||!day.a||!day.a.length) return null;
+  const l=day.a.join(' ').toLowerCase();
+  if(l.includes('ongé')||l.includes('onge')) return 'cp';
+  if(l.includes('arret')||l.includes('arrêt')) return 'arret';
+  if(l.includes('ormation')) return 'formation';
+  if(l.includes('rtt')) return 'rtt';
+  if(l.includes('rcn')||l.includes('repos comp')) return 'rcnp';
+  return 'autre';
+}
+const inContrat=(emp,d)=>(!emp.cdeb||d>=emp.cdeb)&&(!emp.cfin||d<=emp.cfin);
+/* Annualisation cumulée du 01/07/2026 à la fin du mois sélectionné.
+   Le théorique et l'acquisition de CP ne courent que pendant la période de contrat (date d'entrée / date de fin). */
+function annuel(emp, mk){
+  const endIdx = MOIS.findIndex(m=>m[0]===mk);
+  const a={real:0,hn:0,rcn:0,nuits:0,cp:0,arret:0,formation:0,rtt:0,rcnp:0,autre:0,ferChome:0,jours:0};
+  // Congés payés : deux compteurs, N-1 (reliquat) et N (année civile en cours). Les CP posés
+  // consomment d'abord N-1, puis N. Au 1er janvier, le reliquat N passe en N-1 et N repart à 0.
+  let cpN1=+(emp.cpN1||0), cpN=+(emp.cpN||0), cpAcq=0;
+  const absOK=joursAbsDecomptes(emp);
+  for(let mi=0;mi<=endIdx;mi++){
+    const mkI=MOIS[mi][0];
+    if(mkI.endsWith('-01')){ cpN1=Math.round((cpN1+cpN)*100)/100; cpN=0; } // bascule d'année civile
+    let cpMois=0, jContrat=0;
+    const dtsM=datesOf(mkI);
+    for(const d of dtsM){
+      if(!inContrat(emp,d)) continue;          // hors contrat : ni théorique, ni heures, ni absences
+      a.jours++; jContrat++;
+      const day=emp.days[d];
+      const wd=new Date(d+'T12:00:00').getDay();
+      const h=dayHours(day)-dayUrg(day)-dayComp(day); // heures d'urgence et complémentaires EXCLUES de l'annualisation (payées à part)
+      a.real+=h; a.hn+=dayNightH(day); a.nuits+=dayNights(day);
+      const t=absTypeFull(day);
+      // plafond : 5 jours d'absence décomptés par semaine civile (lundi-dimanche) — les 2 jours de repos hebdomadaire
+      // ne sont pas décomptés, quel que soit le jour où ils tombent (horaires atypiques du LVA)
+      if(t && absOK.has(d)){ a[t]++; if(t==='cp') cpMois++; }
+      if(FERIES.has(d) && h<=0 && !t && wd!==0 && wd!==6 && inContrat(emp,d)) a.ferChome++;
+    }
+    const acq=Math.round((+emp.cpm||0)*jContrat/dtsM.length*100)/100; cpN+=acq; cpAcq+=acq; // acquisition du mois (2,08 j, au prorata des jours sous contrat)
+    const surN1=Math.min(cpMois,Math.max(cpN1,0)); cpN1-=surN1; cpN-=(cpMois-surN1); // consommation N-1 puis N
+  }
+  a.cpN1Rest=Math.round(cpN1*100)/100; a.cpNRest=Math.round(cpN*100)/100;
+  a.real=Math.round(a.real*100)/100;
+  a.hn=Math.round(a.hn*100)/100;
+  a.rcn = (emp.forfait||isDirection(emp))?0:Math.round(a.hn*0.07*100)/100;
+  a.theorique = Math.round(emp.base*a.jours/7*100)/100;
+  const jAbs = a.cp+a.arret+a.formation+a.rtt+a.rcnp;   // un jour de RCN pris neutralise la journée comme un congé
+  a.valorise = Math.round((jAbs+a.ferChome)*(emp.base/5)*100)/100;
+  a.h0 = 0; // compteur d'heures démarré à 0 au 01/07/2026
+  a.credit = Math.round((a.real+a.valorise)*100)/100;
+  a.ecart = Math.round((a.credit-a.theorique)*100)/100;
+  a.cpAcq = Math.round(cpAcq*100)/100;                       // CP acquis chez NORIA depuis le 01/07
+  a.cpRest = Math.round((a.cpN1Rest+a.cpNRest)*100)/100;     // total restant (N-1 + N)
+  a.rttRest = Math.round((emp.rtt0-a.rtt)*100)/100;
+  a.rcnPrisH = Math.round(a.rcnp*(emp.base/5)*100)/100;      // RCN pris en heures : 1 jour = base ÷ 5
+  a.rcnRest = Math.round((a.rcn-a.rcnPrisH)*100)/100;          // RCN acquis (7 % des heures 21h-6h) − RCN pris
+  return a;
+}
+function absType(day){
+  if(!day||!day.a) return null;
+  const l=day.a.join(' ').toLowerCase();
+  if(l.includes('ongé')||l.includes('onge')) return 'cp';
+  if(l.includes('arret')||l.includes('arrêt')) return 'arret';
+  if(l.includes('ormation')) return 'formation';
+  if(l.includes('rcn')||l.includes('repos comp')) return 'rcnp';
+  return day.a.length?'autre':null;
+}
+/* Jours d'absence décomptés en JOURS OUVRÉS (lundi-vendredi, hors fériés), comme en paie (Olym'Paie, 03/09/2026) :
+   une semaine d'absence = 5 jours, samedi et dimanche ne sont jamais décomptés même si le salarié devait y travailler.
+   C'est la seule règle qui garantit les 5 semaines légales (25 jours) quel que soit le planning. */
+/* REPOS HEBDOMADAIRES (décision direction 02/12/2026) : chaque semaine civile (lundi-dimanche) comporte 2 RH consécutifs.
+   Ils sont déterminés automatiquement : 2 jours consécutifs sans service planifié, de préférence sans absence posée dessus,
+   samedi-dimanche en priorité puis la première paire de la semaine. Une case « RH » cochée à la main dans la journée prime.
+   Tous les autres jours sans service sont des repos « classiques » : un congé posé dessus se décompte. */
+const isoJ=dt=>dt.toISOString().slice(0,10);
+function lundiDe(d){ const x=new Date(d+'T12:00:00'); x.setDate(x.getDate()-((x.getDay()+6)%7)); return isoJ(x); }
+function jourLibre(emp,d){ const day=emp.days[d]; return !day || (!(day.s||[]).length && !(day.u||[]).length && !(day.c||[]).length && !day.sej); }
+function rhSemaine(emp,lundi){
+  const ds=[]; for(let i=0;i<7;i++){ const x=new Date(lundi+'T12:00:00'); x.setDate(x.getDate()+i); ds.push(isoJ(x)); }
+  const man=ds.filter(d=>emp.days[d]&&emp.days[d].rh);
+  if(man.length) return {days:man, ok:man.length===2, manuel:true};
+  const libre=ds.map(d=>jourLibre(emp,d)), abs=ds.map(d=>isAbsent(emp.days[d]));
+  const paires=[[5,6],[0,1],[1,2],[2,3],[3,4],[4,5]];
+  for(const [a,b] of paires) if(libre[a]&&libre[b]&&!abs[a]&&!abs[b]) return {days:[ds[a],ds[b]], ok:true};
+  for(const [a,b] of paires) if(libre[a]&&libre[b]) return {days:[ds[a],ds[b]], ok:true};
+  const iso=[...ds.filter((d,i)=>libre[i]&&!abs[i]), ...ds.filter((d,i)=>libre[i]&&abs[i])].slice(0,2);
+  return {days:iso, ok:false};
+}
+function rhDates(emp,dates){ const out=new Set(), vu={}; for(const d of dates){ const l=lundiDe(d); if(!vu[l]){ vu[l]=1; rhSemaine(emp,l).days.forEach(x=>out.add(x)); } } return out; }
+/* Jours d'absence décomptés : tout jour marqué absent compte, SAUF les 2 RH de la semaine et les jours fériés (jamais décomptés).
+   Une semaine complète posée = 7 − 2 RH = 5 jours ; un week-end travaillé posé en congé = 2 jours. */
+function joursAbsDecomptes(emp){
+  const out=new Set(), memo={};
+  for(const k of Object.keys(emp.days)){
+    if(!isAbsent(emp.days[k])) continue;
+    const l=lundiDe(k); const rh=memo[l]||(memo[l]=new Set(rhSemaine(emp,l).days));
+    if(rh.has(k)) continue;
+    if(FERIES.has(k)) continue;   // un jour férié n'est jamais décompté en congé, même s'il était travaillé
+    out.add(k);
+  }
+  return out;
+}
+function datesOf(mk){
+  const n = MOIS.find(m=>m[0]===mk)[2];
+  return Array.from({length:n},(_,i)=>mk+'-'+String(i+1).padStart(2,'0'));
+}
+function counters(emp, mk){
+  const c={h:0,urg:0,comp:0,dim:0,fer:0,hn:0,rcn:0,nuits:0,cp:0,arret:0,formation:0,rcnp:0,autre:0,ast:0,sej:0,sejn:0};
+  const absOK=joursAbsDecomptes(emp);
+  for(const d of datesOf(mk)){
+    const day=emp.days[d]; if(!day) continue;
+    if(!inContrat(emp,d)) continue;            // jours planifiés hors période de contrat : jamais comptés
+    const h=dayHours(day);
+    c.h+=h; c.urg+=dayUrg(day); c.comp+=dayComp(day); c.hn+=dayNightH(day); c.nuits+=dayNights(day);
+    if(day.sej&&!isAbsent(day)){ if(day.sej===2){c.sejn++;} else {c.sej++;} }
+    const wd=new Date(d+'T12:00:00').getDay();
+    if(wd===0) c.dim+=h;
+    if(FERIES.has(d)) c.fer+=h;
+    const t=absType(day);
+    if(t==='cp'||t==='rcnp'){ if(absOK.has(d)) c[t]++; }    // CP et RCN pris en jours ouvrés (lundi-vendredi hors férié)
+    else if(t) c[t]++;
+    if(day.ast) c.ast++;
+  }
+  for(const k of ['h','urg','comp','dim','fer','hn']) c[k]=Math.round(c[k]*100)/100;
+  c.rcn = isDirection(emp) ? 0 : Math.round(c.hn*0.07*100)/100;
+  return c;
+}
+const fmtH = v => (Math.round(v*100)/100).toLocaleString('fr-FR');
+
+/* ---------- rendu planning ---------- */
+function render(){
+  for(const v of ['dashboard','planning','synthese','annualisation'])
+    document.getElementById(v).style.display = vue===v?'':'none';
+  document.getElementById('btnDash').className = vue==='dashboard'?'primary':'';
+  document.getElementById('btnPlanning').className = vue==='planning'?'primary':'';
+  document.getElementById('btnSynthese').className = vue==='synthese'?'primary':'';
+  document.getElementById('btnAnnuel').className = vue==='annualisation'?'primary':'';
+  if(vue==='dashboard') renderDashboard();
+  else if(vue==='planning') renderPlanning();
+  else if(vue==='synthese') renderSynthese();
+  else renderAnnuel();
+  if(typeof MOB!=='undefined' && MOB.matches) renderMob();
+  if(typeof checkAlerteBanner==='function') checkAlerteBanner();
+}
+const isVisible = emp => !emp.hide;
+/* Salarié « actif » = sous contrat au moins un jour de la période. Les salariés sortis (ou pas encore entrés)
+   sont masqués automatiquement des vues, sans être supprimés : leur historique reste consultable sur les mois concernés. */
+const actifMois = (emp,mk) => datesOf(mk).some(d=>inContrat(emp,d));
+const actifJour = (emp,d) => inContrat(emp,d);
+const actifPeriode = (emp,from,to) => (!emp.cfin||emp.cfin>=from)&&(!emp.cdeb||emp.cdeb<=to);
+const visibleMois = (emp,mk) => isVisible(emp)&&actifMois(emp,mk);
+document.getElementById('btnDash').onclick=()=>{vue='dashboard';render();};
+/* ---------- tableau de bord ---------- */
+function dashJour(d){
+  const dt=new Date(d+'T12:00:00'), wd=dt.getDay();
+  const cls=FERIES.has(d)?'fer':((wd===0||wd===6)?'we':'');
+  let corps='';
+  state.filter(e=>isVisible(e)&&actifJour(e,d)).forEach(emp=>{ corps+=ligneMob(emp,d); });
+  if(!corps) corps='<div class="mempty">Personne de planifié</div>';
+  return `<div class="mday ${cls}"><h4><span>${jourFR(d)}</span><span>${FERIES.has(d)?'FÉRIÉ':''}</span></h4>${corps}</div>`;
+}
+function checkAlerteBanner(){
+  const banner=document.getElementById('alerteBanner');
+  if(!banner) return;
+  const mk=todayKey().slice(0,7);
+  const rows=controle(mk).filter(r=>r.grav==='BLOQUANT'||r.grav==='COUVERTURE');
+  if(rows.length){
+    banner.style.display='flex';
+    const nCouv=rows.filter(r=>r.grav==='COUVERTURE').length, nBloq=rows.filter(r=>r.grav==='BLOQUANT').length;
+    const parts=[];
+    if(nCouv) parts.push(nCouv+' trou(s) de couverture');
+    if(nBloq) parts.push(nBloq+' anomalie(s) bloquante(s)');
+    banner.querySelector('.txt').textContent = parts.join(' · ')+' sur '+MOIS.find(m=>m[0]===mk)[1]+' — cliquer pour le détail.';
+    banner.onclick=()=>openControle(mk);
+  } else banner.style.display='none';
+}
+function renderDashboard(){
+  const tk=todayKey();
+  const dt0=new Date(tk+'T12:00:00'); dt0.setDate(dt0.getDate()+1);
+  const k1=dt0.toISOString().slice(0,10);
+  const tmr = k1<=DMAX ? k1 : tk;
+  const dashMk=tk.slice(0,7);
+  const rows=controle(dashMk);
+  const bloq=rows.filter(r=>r.grav==='BLOQUANT'||r.grav==='COUVERTURE');
+  const cdd=[];
+  state.forEach(emp=>{
+    if(emp.ctype==='CDD'&&emp.cfin){
+      const fin=new Date(emp.cfin+'T12:00:00');
+      const dleft=Math.ceil((fin-new Date())/86400000);
+      if(dleft<0){
+        const c=carenceInfo(emp);
+        const limite=c?new Date(c.carEnd):new Date(fin); limite.setDate(limite.getDate()+7); // affiché jusqu'à 7 j après la fin de carence, puis sort du tableau de bord
+        if(new Date()<=limite) cdd.push({emp,txt:`CDD terminé le ${fin.toLocaleDateString('fr-FR')}`+(c?` · carence jusqu'au ${c.carEnd.toLocaleDateString('fr-FR')} avant re-CDD même poste`:''),fin:true});
+      } else if(dleft<=15){
+        cdd.push({emp,txt:`CDD se termine le ${fin.toLocaleDateString('fr-FR')} (dans ${dleft} j)`,fin:false});
+      }
+    }
+  });
+  let h='<div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 10px">';
+  h+=`<div style="flex:1;min-width:280px"><h3 style="color:var(--bleu);font-size:13px;margin:4px 0">Aujourd'hui — ${jourFR(tk)}</h3>${dashJour(tk)}</div>`;
+  h+=`<div style="flex:1;min-width:280px"><h3 style="color:var(--bleu);font-size:13px;margin:4px 0">Demain — ${jourFR(tmr)}</h3>${dashJour(tmr)}</div>`;
+  h+='</div>';
+  h+='<div style="padding:0 10px 6px;font-size:11px;color:#888">Dernière modification : '+(typeof journal!=='undefined'&&journal.length?esc(journal[0].msg)+' — '+esc(journal[0].by)+' à '+new Date(journal[0].t).toLocaleString('fr-FR'):'aucune enregistrée')+'</div>';
+  h+='<div style="padding:6px 10px">';
+  h+='<h3 style="color:var(--bleu);font-size:13px;margin:10px 0 4px">Alertes en cours</h3>';
+  if(!bloq.length) h+='<div style="color:#1D6F42;font-weight:bold">Aucune anomalie bloquante ni trou de couverture détecté ce mois-ci.</div>';
+  else{
+    h+=`<div style="background:#F4B6B6;color:#8a1414;padding:8px 10px;border-radius:6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><span>${bloq.length} anomalie(s) bloquante(s) ou trou(s) de couverture</span><button id="dashCtrl" style="font:inherit;font-weight:bold;color:#8a1414;background:none;border:1px solid #8a1414;border-radius:4px;padding:2px 8px;cursor:pointer">Voir le détail</button></div>`;
+    h+='<ul style="margin:0;padding-left:18px">'+bloq.slice(0,6).map(r=>`<li>${r.grav==='COUVERTURE'?'<b style="color:#8a1414">[COUVERTURE]</b> ':''}${esc(r.sal)}${r.date?' — '+r.date.split('-').reverse().join('/'):''} : ${esc(r.msg)}</li>`).join('')+'</ul>';
+    if(bloq.length>6) h+=`<div style="font-size:11px;color:#888;margin-top:4px">+ ${bloq.length-6} autre(s) — voir le détail complet.</div>`;
+  }
+  h+='<h3 style="color:var(--bleu);font-size:13px;margin:14px 0 4px">CDD à surveiller</h3>';
+  h+= cdd.length ? '<ul style="margin:0;padding-left:18px">'+cdd.map(x=>`<li style="color:${x.fin?'#C00000':'#B45309'}"><b>${esc(x.emp.nom)} ${esc(x.emp.prenom)}</b> — ${x.txt}</li>`).join('')+'</ul>' : '<div style="color:#666">Aucun CDD proche du terme.</div>';
+  h+='</div>';
+  document.getElementById('dashboard').innerHTML=h;
+  const b=document.getElementById('dashCtrl'); if(b) b.onclick=()=>openControle(dashMk);
+}
+
+/* ---------- mode téléphone (consultation) ---------- */
+const MOB = matchMedia('(max-width:820px)');
+let mDay = '2026-07-01', mMode = 'jour', mFiltre = -1;   // mFiltre : -1 = tous
+function setMob(){ document.body.classList.toggle('mob', MOB.matches); if(MOB.matches) renderMob(); }
+MOB.addEventListener('change', setMob);
+function jourFR(d){
+  return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+function ligneMob(emp,d){
+  const day=emp.days[d]; if(!day) return '';
+  let w='';
+  (day.s||[]).forEach(s=>w+=`<span class="slot ${slotClass(s)}">${esc(s)}</span>`);
+  (day.u||[]).forEach(s=>w+=`<span class="slot urg">URG ${esc(s)}</span>`);
+  (day.c||[]).forEach(s=>w+=`<span class="slot comp">COMP ${esc(s)}</span>`);
+  (day.a||[]).forEach(a=>w+=`<span class="badge abs ${absClass(a)}">${esc(a)}</span>`);
+  if(day.sej===2) w+='<span class="badge sejn">SÉJOUR+NUITÉE</span>';
+  else if(day.sej) w+='<span class="badge sej">SÉJOUR</span>';
+  if(day.ast) w+='<span class="badge ast">AST</span>';
+  if(!w) return '';
+  const h=dayHours(day);
+  return `<div class="mrow" data-e="${state.indexOf(emp)}" data-d="${d}"><span class="who">${esc(emp.nom)} ${esc(emp.prenom)}</span><span class="what">${w}${h?` <b>${fmtH(h)} h</b>`:''}</span></div>`;
+}
+function blocJour(d){
+  const dt=new Date(d+'T12:00:00'), wd=dt.getDay();
+  const cls=FERIES.has(d)?'fer':((wd===0||wd===6)?'we':'');
+  const liste = mFiltre>=0 ? [state[mFiltre]] : state.filter(e=>isVisible(e)&&actifJour(e,d));
+  let corps='', tot=0;
+  let libres='';
+  liste.forEach(emp=>{ if(!emp) return; const l=ligneMob(emp,d);
+    if(l) corps+=l;
+    else if(mFiltre>=0 || mMode==='jour') libres+=`<div class="mrow off" data-e="${state.indexOf(emp)}" data-d="${d}"><span class="who">${esc(emp.nom)} ${esc(emp.prenom)}</span><span class="what">＋</span></div>`;
+    tot+=dayHours(emp.days[d]||{}); });
+  if(libres){ if(corps && mFiltre<0) corps+='<div class="msub">Sans horaire ce jour</div>'; corps+=libres; }
+  if(!corps) corps='<div class="mempty">Personne de planifié</div>';
+  return `<div class="mday ${cls}"><h4><span>${jourFR(d)}</span><span>${FERIES.has(d)?'FÉRIÉ':''}</span></h4>${corps}
+    ${tot?`<div class="mtot">Total : ${fmtH(Math.round(tot*100)/100)} h</div>`:''}</div>`;
+}
+function renderMob(){
+  const sel=document.getElementById('mEmp');
+  if(sel.options.length!==state.length+1)
+    sel.innerHTML='<option value="-1">— Toute l\'équipe —</option>'+state.map((e,i)=>`<option value="${i}">${esc(e.nom)} ${esc(e.prenom)}</option>`).join('');
+  sel.value=String(mFiltre);
+  document.getElementById('mDateInput').value=mDay;
+  (function(){
+    const f=o=>new Date(o+'T12:00:00');
+    let t=f(mDay).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    if(mMode!=='jour'){ const a=f(mDay); a.setDate(a.getDate()-((a.getDay()+6)%7)); const b=new Date(a); b.setDate(b.getDate()+6);
+      t='Sem. du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+a.toLocaleDateString('fr-FR',{month:'short'}):'')+' au '+b.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}); }
+    document.getElementById('mDateTxt').textContent=t;
+    const tk=todayKey();
+    document.getElementById('mToday').classList.toggle('on', mMode==='jour' && mDay===tk);
+    document.getElementById('mSem').classList.toggle('on', mMode!=='jour');
+  })();
+  document.getElementById('mSem').textContent = mMode==='jour' ? 'Semaine' : 'Jour';
+  let h='';
+  if(mMode==='jour') h=blocJour(mDay);
+  else{
+    const d0=new Date(mDay+'T12:00:00'); d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+    for(let i=0;i<7;i++){ const d=new Date(d0); d.setDate(d.getDate()+i); h+=blocJour(d.toISOString().slice(0,10)); }
+  }
+  document.getElementById('mContent').innerHTML=h;
+}
+function decale(n){
+  const d=new Date(mDay+'T12:00:00'); d.setDate(d.getDate()+n*(mMode==='jour'?1:7));
+  const k=d.toISOString().slice(0,10);
+  if(k>='2026-07-01'&&k<=DMAX){ mDay=k; renderMob(); }
+}
+function renderPlanning(){
+  const dates=datesOf(mois);
+  const lab=MOIS.find(m=>m[0]===mois)[1];
+  const nbAff=state.filter(e=>visibleMois(e,mois)).length;
+  let h=`<div class="printhead">Planning ${lab} — NORIA / Maison CSH — ${nbAff}/${state.length} salariés — édité le ${new Date().toLocaleDateString('fr-FR')}</div>`;
+  h+='<table><thead><tr><th class="namecol">Salarié</th>';
+  for(const d of dates){
+    const dt=new Date(d+'T12:00:00'), wd=dt.getDay();
+    const cls = FERIES.has(d)?'fer':(wd===0||wd===6?'we':'');
+    h+=`<th class="${cls}">${WD[(wd+6)%7]} ${+d.slice(8)}</th>`;
+  }
+  h+='<th style="min-width:44px">TOTAL h</th></tr></thead><tbody>';
+  state.forEach((emp,ei)=>{
+    if(!visibleMois(emp,mois)) return;
+    const c=counters(emp,mois);
+    const rhM=rhDates(emp,dates);
+    h+=`<tr><td class="namecol"><div class="nm">${esc(emp.nom)} ${esc(emp.prenom)}</div><div class="svc">${esc(emp.service)}</div>${contratHTML(emp)}<div class="tot">${fmtH(c.h)} h${c.urg?' <span style="color:#C05000">(dont '+fmtH(c.urg)+' urg.)</span>':''} · ${c.nuits} nuits · ${c.ast} AST</div></td>`;
+    for(const d of dates){
+      const day=emp.days[d]||{};
+      const dt=new Date(d+'T12:00:00'), wd=dt.getDay();
+      const cls = FERIES.has(d)?'fer':(wd===0||wd===6?'we':'');
+      let inner='';
+      (day.s||[]).forEach(s=>{inner+=`<div class="slot ${slotClass(s)}">${esc(s)}</div>`;});
+      (day.u||[]).forEach(s=>{inner+=`<div class="slot urg" title="Heures d'urgence">${esc(s)}</div>`;});
+      (day.c||[]).forEach(s=>{inner+=`<div class="slot comp" title="Heures complémentaires">${esc(s)}</div>`;});
+      (day.a||[]).forEach(a=>{inner+=`<span class="badge abs ${absClass(a)}">${esc(a)}</span>`;});
+      if(day.sej===2) inner+='<span class="badge sejn">SÉJOUR+NUITÉE 12h</span>';
+      else if(day.sej) inner+='<span class="badge sej">SÉJOUR 12h</span>';
+      if(day.ast) inner+='<span class="badge ast">AST</span>';
+      (day.n||[]).forEach(n=>{inner+=`<span class="badge note">${esc(n)}</span>`;});
+      const hc=!inContrat(emp,d);
+      if(rhM.has(d)&&!hc) inner+=`<span class="badge rh${day.rh?' man':''}" title="Repos hebdomadaire${day.rh?' (forcé)':' (automatique)'} — un congé posé ici n'est pas décompté">RH</span>`;
+      h+=`<td class="day ${cls}${day.u&&day.u.length?' has-urg':''}${hc?' hc':''}" data-e="${ei}" data-d="${d}"${hc?' title="Hors période de contrat — non compté"':''}>${inner}</td>`;
+    }
+    h+=`<td class="hcell">${fmtH(c.h)}</td></tr>`;
+  });
+  // ligne total (salariés affichés)
+  h+='<tr class="totrow"><td class="namecol">TOTAL (salariés affichés)</td>';
+  for(const d of dates){
+    let t=0; state.filter(e=>visibleMois(e,mois)&&actifJour(e,d)).forEach(e=>{t+=dayHours(e.days[d]||{});});
+    h+=`<td style="text-align:center">${fmtH(t)}</td>`;
+  }
+  let tt=0; state.filter(e=>visibleMois(e,mois)).forEach(e=>{tt+=counters(e,mois).h;});
+  h+=`<td class="hcell">${fmtH(tt)}</td></tr>`;
+  h+='</tbody></table>';
+  const el=document.getElementById('planning');
+  el.innerHTML=h;
+  el.querySelectorAll('td.day').forEach(td=>td.addEventListener('click',()=>openModal(+td.dataset.e, td.dataset.d)));
+}
+function renderSynthese(){
+  const lab=MOIS.find(m=>m[0]===mois)[1];
+  let h=`<table><thead><tr><th>Matricule</th><th>Service</th><th>Nom</th><th>Prénom</th><th>Heures travaillées</th><th>dont urgence (h)</th><th>dont complémentaires (h)</th><th>dont dimanches (h)</th><th>dont fériés (h)</th><th>Heures de nuit 21h-6h</th><th>RCN acquis 7% (h)</th><th>RCN pris (j)</th><th>Nuits (nb)</th><th>Séjours (j)</th><th>Séj. nuitée = prime (j)</th><th>Congés payés (j décomptés)</th><th>Arrêt (j)</th><th>Formation (j)</th><th>Autre abs. (j)</th><th>Astreintes (j)</th></tr></thead><tbody>`;
+  const tot={h:0,urg:0,comp:0,dim:0,fer:0,hn:0,rcn:0,rcnp:0,nuits:0,sej:0,sejn:0,cp:0,arret:0,formation:0,autre:0,ast:0};
+  state.forEach(emp=>{
+    if(!datesOf(mois).some(d=>inContrat(emp,d))) return;   // pas sous contrat ce mois-ci : hors extraction
+    const c=counters(emp,mois);
+    Object.keys(tot).forEach(k=>tot[k]+=c[k]);
+    h+=`<tr><td style="font-family:monospace">${esc(emp.mat||'')}</td><td>${esc(emp.service)}</td><td>${esc(emp.nom)}</td><td>${esc(emp.prenom)}</td><td><b>${fmtH(c.h)}</b></td><td style="color:#C05000;font-weight:${c.urg?'bold':'normal'}">${fmtH(c.urg)}</td><td style="color:#0E7490;font-weight:${c.comp?'bold':'normal'}">${(emp.base<35&&!emp.forfait)?fmtH(c.comp):'—'}</td><td>${fmtH(c.dim)}</td><td>${fmtH(c.fer)}</td><td>${fmtH(c.hn)}</td><td style="color:#5B2D90;font-weight:bold">${isDirection(emp)?'—':fmtH(c.rcn)}</td><td style="color:#5B2D90;font-weight:${c.rcnp?'bold':'normal'}">${c.rcnp}</td><td>${c.nuits}</td><td>${c.sej}</td><td style="color:#0F766E;font-weight:${c.sejn?'bold':'normal'}">${c.sejn}</td><td>${c.cp}</td><td>${c.arret}</td><td>${c.formation}</td><td>${c.autre}</td><td>${c.ast}</td></tr>`;
+  });
+  h+=`<tr class="tot"><td colspan="4">TOTAL — ${lab}</td><td>${fmtH(tot.h)}</td><td>${fmtH(tot.urg)}</td><td>${fmtH(tot.comp)}</td><td>${fmtH(tot.dim)}</td><td>${fmtH(tot.fer)}</td><td>${fmtH(tot.hn)}</td><td>${fmtH(tot.rcn)}</td><td>${tot.rcnp}</td><td>${tot.nuits}</td><td>${tot.sej}</td><td>${tot.sejn}</td><td>${tot.cp}</td><td>${tot.arret}</td><td>${tot.formation}</td><td>${tot.autre}</td><td>${tot.ast}</td></tr>`;
+  h+='</tbody></table>';
+  document.getElementById('synthese').innerHTML=h;
+}
+function renderAnnuel(){
+  const lab=MOIS.find(m=>m[0]===mois)[1];
+  let h=`<div style="padding:8px 10px;font-size:11px;color:#555">Cumul du 01/07/2026 à la fin de <b>${esc(lab)}</b>. <b>Compteur d'heures démarré à 0 au 01/07/2026</b> (soldes antérieurs non repris, décision direction). Les cases orangées sont modifiables : soldes CP N-1 et CP N au 30/06/2026, RTT. CP, RCN et absences : chaque jour posé est décompté, <b>sauf les 2 repos hebdomadaires (RH) consécutifs de la semaine</b>, déterminés automatiquement (badge gris RH dans la grille, modifiable dans la journée) et les jours fériés, jamais décomptés même s'ils étaient travaillés. Une semaine complète posée = 5 jours ; un week-end travaillé posé = 2 jours. Les CP posés consomment d'abord le reliquat N-1, puis N ; au 1er janvier, le reliquat N bascule en N-1 et N repart à 0 (+2,08 j/mois). Les heures d'urgence sont exclues du cumul. Les salariés au forfait jours n'ont ni théorique ni écart.</div>`;
+  h+='<table><thead><tr>'
+    +'<th>Matricule</th><th>Salarié</th><th>Régime</th><th>Base hebdo (h)</th>'
+    +'<th>Heures réalisées</th><th>Absences valorisées (h)</th><th>Fériés chômés (j)</th>'
+    +'<th>Total crédité (h)</th><th>Théorique cumulé (h)</th><th>Écart (h)</th><th>RCN acquis (h)</th><th>RCN pris (j / h)</th><th>RCN restant (h)</th><th>Nuits (nb)</th>'
+    +'<th>CP posés (j)</th><th style="background:#8a6d1f">CP N-1 au 30/06 (j)</th><th style="background:#8a6d1f">CP N-1 restants (j)</th>'
+    +'<th>CP N au 30/06 (j)</th><th>CP N acquis NORIA (j)</th><th>CP N restants (j)</th><th>Total CP restants (j)</th>'
+    +'<th>RTT 30/06 (j)</th><th>RTT restants (j)</th></tr></thead><tbody>';
+  const tot={real:0,valorise:0,ferChome:0,credit:0,theorique:0,ecart:0,rcn:0,rcnPrisH:0,rcnRest:0,nuits:0,cp:0,cpN1Rest:0,cpNRest:0,cpRest:0,rttRest:0};
+  state.forEach((emp,ei)=>{
+    if(!actifMois(emp,mois)) return;   // sorti avant ce mois (ou pas encore entré) : masqué, son cumul reste visible sur son dernier mois
+    const a=annuel(emp,mois);
+    tot.real+=a.real; tot.valorise+=a.valorise; tot.ferChome+=a.ferChome; tot.credit+=a.credit;
+    tot.rcn+=a.rcn; tot.rcnPrisH+=a.rcnPrisH; tot.rcnRest+=a.rcnRest; tot.nuits+=a.nuits; tot.cp+=a.cp; tot.cpN1Rest+=a.cpN1Rest; tot.cpNRest+=a.cpNRest; tot.cpRest+=a.cpRest; tot.rttRest+=a.rttRest;
+    if(!emp.forfait){ tot.theorique+=a.theorique; tot.ecart+=a.ecart; }
+    const ecCls=a.ecart>0?'ecart-pos':(a.ecart<0?'ecart-neg':'');
+    h+=`<tr>`
+      +`<td style="font-family:monospace">${esc(emp.mat||'')}</td>`
+      +`<td><b>${esc(emp.nom)}</b> ${esc(emp.prenom)}</td>`
+      +`<td>${emp.forfait?'Forfait jours':'Heures'}</td>`
+      +`<td>${fmtH(emp.base)}</td>`
+      +`<td><b>${fmtH(a.real)}</b></td>`
+      +`<td>${fmtH(a.valorise)}</td>`
+      +`<td>${a.ferChome}</td>`
+      +`<td><b>${fmtH(a.credit)}</b></td>`
+      +`<td>${emp.forfait?'—':fmtH(a.theorique)}</td>`
+      +`<td class="${ecCls}">${emp.forfait?'—':(a.ecart>0?'+':'')+fmtH(a.ecart)}</td>`
+      +`<td style="color:#5B2D90;font-weight:bold">${(emp.forfait||isDirection(emp))?'—':fmtH(a.rcn)}</td>`
+      +`<td>${(emp.forfait||isDirection(emp))?'—':a.rcnp+' j / '+fmtH(a.rcnPrisH)+' h'}</td>`
+      +`<td style="color:#5B2D90"><b>${(emp.forfait||isDirection(emp))?'—':fmtH(a.rcnRest)}</b></td>`
+      +`<td>${a.nuits}</td>`
+      +`<td>${a.cp}</td>`
+      +`<td><input type="number" step="0.5" data-ei="${ei}" data-f="cpN1" value="${+emp.cpN1||0}"></td>`
+      +`<td><b>${fmtH(a.cpN1Rest)}</b></td>`
+      +`<td><input type="number" step="0.5" data-ei="${ei}" data-f="cpN" value="${+emp.cpN||0}"></td>`
+      +`<td>${fmtH(a.cpAcq)}</td>`
+      +`<td><b>${fmtH(a.cpNRest)}</b></td>`
+      +`<td style="background:var(--jaune)"><b>${fmtH(a.cpRest)}</b></td>`
+      +`<td><input type="number" step="0.5" data-ei="${ei}" data-f="rtt0" value="${+emp.rtt0||0}"></td>`
+      +`<td><b>${fmtH(a.rttRest)}</b></td>`
+      +`</tr>`;
+  });
+  const ecT=Math.round(tot.ecart*100)/100;
+  h+=`<tr class="tot"><td colspan="4">TOTAL — cumul au ${esc(lab)}</td>`
+    +`<td>${fmtH(Math.round(tot.real*100)/100)}</td><td>${fmtH(Math.round(tot.valorise*100)/100)}</td><td>${tot.ferChome}</td>`
+    +`<td>${fmtH(Math.round(tot.credit*100)/100)}</td><td>${fmtH(Math.round(tot.theorique*100)/100)}</td>`
+    +`<td class="${ecT>0?'ecart-pos':(ecT<0?'ecart-neg':'')}">${ecT>0?'+':''}${fmtH(ecT)}</td>`
+    +`<td>${fmtH(Math.round(tot.rcn*100)/100)}</td><td>${fmtH(Math.round(tot.rcnPrisH*100)/100)} h</td><td>${fmtH(Math.round(tot.rcnRest*100)/100)}</td><td>${tot.nuits}</td><td>${tot.cp}</td>`
+    +`<td></td><td>${fmtH(Math.round(tot.cpN1Rest*100)/100)}</td><td></td><td></td><td>${fmtH(Math.round(tot.cpNRest*100)/100)}</td><td>${fmtH(Math.round(tot.cpRest*100)/100)}</td>`
+    +`<td></td><td>${fmtH(Math.round(tot.rttRest*100)/100)}</td></tr>`;
+  h+='</tbody></table>';
+  const el=document.getElementById('annualisation');
+  el.innerHTML=h;
+  el.querySelectorAll('input[data-ei]').forEach(inp=>inp.addEventListener('change',()=>{
+    const emp=state[+inp.dataset.ei], f=inp.dataset.f;
+    const v=parseFloat(inp.value);
+    emp[f]=isNaN(v)?0:v;
+    if(f==='cpN1'||f==='cpN') emp.cp0=Math.round(((+emp.cpN1||0)+(+emp.cpN||0))*100)/100;
+    logAction('Annualisation — '+({cpN1:'solde CP N-1 au 30/06',cpN:'solde CP N au 30/06',rtt0:'solde RTT 30/06'}[f]||f)+' modifié pour '+emp.nom+' '+emp.prenom+' : '+emp[f]);
+    save(); renderAnnuel();
+  }));
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ---------- modal ---------- */
+let cur=null;
+function openModal(ei,d){
+  if(ONLINE && !srvTag){ alert('Planning pas encore synchronisé avec SharePoint (hors connexion ?) : consultation seule pour l\'instant.'); return; }
+  cur={ei,d};
+  const emp=state[ei], day=emp.days[d]||{};
+  document.getElementById('mTitle').textContent=emp.nom+' '+emp.prenom;
+  const dt=new Date(d+'T12:00:00');
+  document.getElementById('mDate').textContent=dt.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(FERIES.has(d)?' — FÉRIÉ':'');
+  [0,1,2].forEach(i=>{const inp=document.getElementById('s'+i); inp.value=(day.s&&day.s[i])||''; inp.classList.remove('bad');});
+  const su=document.getElementById('su'); su.value=(day.u||[]).join(' ; '); su.classList.remove('bad');
+  const sc=document.getElementById('sc'); sc.value=(day.c||[]).join(' ; '); sc.classList.remove('bad');
+  document.getElementById('compBloc').style.display = (emp.base<35 && !emp.forfait) ? '' : 'none';
+  const sel=document.getElementById('mAbs');
+  sel.value='';
+  if(day.a&&day.a.length){
+    const v=day.a[0];
+    sel.value=[...sel.options].some(o=>o.value===v)?v:'Absence autre';
+  }
+  document.getElementById('mAst').checked=!!day.ast;
+  document.getElementById('mRh').checked=!!day.rh;
+  document.getElementById('mSej').value=day.sej?String(day.sej):'';
+  document.getElementById('mNote').value=(day.n||[]).join(' / ');
+  chipsModal(ei,d);
+  document.getElementById('ovl').classList.add('on');
+  if(!MOB.matches) document.getElementById('s0').focus();
+}
+function closeModal(){document.getElementById('ovl').classList.remove('on');cur=null;}
+document.getElementById('mCancel').onclick=closeModal;
+document.getElementById('ovl').addEventListener('click',e=>{if(e.target.id==='ovl')closeModal();});
+document.getElementById('mClear').onclick=()=>{ if(!cur)return;
+  const emp=state[cur.ei];
+  delete emp.days[cur.d];
+  logAction('Journée effacée — '+emp.nom+' '+emp.prenom+' — '+cur.d);
+  save(); closeModal(); render(); };
+document.getElementById('mOk').onclick=()=>{
+  if(!cur)return;
+  const slots=[]; let bad=false;
+  [0,1,2].forEach(i=>{
+    const inp=document.getElementById('s'+i);
+    let v=inp.value.trim().replace(/\s+/g,'').replace(/h/gi,':');
+    inp.classList.remove('bad');
+    if(!v)return;
+    if(/^\d{1,2}:\d{2}\/\d{1,2}:\d{2}\+?$/.test(v)) slots.push(v);
+    else{inp.classList.add('bad');bad=true;}
+  });
+  const su=document.getElementById('su'); su.classList.remove('bad');
+  const urg=[];
+  su.value.split(';').map(v=>v.trim().replace(/\s+/g,'').replace(/h/gi,':')).filter(v=>v).forEach(v=>{
+    if(/^\d{1,2}:\d{2}\/\d{1,2}:\d{2}\+?$/.test(v)) urg.push(v);
+    else{su.classList.add('bad');bad=true;}
+  });
+  const sc=document.getElementById('sc'); sc.classList.remove('bad');
+  const comp=[];
+  sc.value.split(';').map(v=>v.trim().replace(/\s+/g,'').replace(/h/gi,':')).filter(v=>v).forEach(v=>{
+    if(/^\d{1,2}:\d{2}\/\d{1,2}:\d{2}\+?$/.test(v)) comp.push(v);
+    else{sc.classList.add('bad');bad=true;}
+  });
+  if(bad)return;
+  const day={};
+  if(slots.length)day.s=slots;
+  if(urg.length)day.u=urg;
+  if(comp.length)day.c=comp;
+  const a=document.getElementById('mAbs').value; if(a)day.a=[a];
+  const sj=document.getElementById('mSej').value; if(sj)day.sej=+sj;
+  if(document.getElementById('mAst').checked)day.ast=1;
+  if(document.getElementById('mRh').checked)day.rh=1;
+  const n=document.getElementById('mNote').value.trim(); if(n)day.n=[n];
+  if(Object.keys(day).length) state[cur.ei].days[cur.d]=day;
+  else delete state[cur.ei].days[cur.d];
+  logAction('Planning modifié — '+state[cur.ei].nom+' '+state[cur.ei].prenom+' — '+cur.d);
+  save(); closeModal(); render();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ---------- toolbar ---------- */
+const sel=document.getElementById('selMois');
+MOIS.forEach(m=>{const o=document.createElement('option');o.value=m[0];o.textContent=m[1];sel.appendChild(o);});
+mois = todayKey().slice(0,7); sel.value = mois; // l'appli s'ouvre sur le mois en cours (annualisation et planning à jour)
+sel.onchange=()=>{mois=sel.value;render();};
+document.getElementById('btnPlanning').onclick=()=>{vue='planning';render();};
+document.getElementById('btnSynthese').onclick=()=>{vue='synthese';render();};
+document.getElementById('btnAnnuel').onclick=()=>{vue='annualisation';render();};
+/* ---------- impression semaine par semaine ---------- */
+const ovlPr=document.getElementById('ovlPr');
+function cellHTML(day){
+  let inner='';
+  (day.s||[]).forEach(s=>{inner+=`<div class="slot ${slotClass(s)}">${esc(s)}</div>`;});
+  (day.u||[]).forEach(s=>{inner+=`<div class="slot urg">URG ${esc(s)}</div>`;});
+  (day.c||[]).forEach(s=>{inner+=`<div class="slot comp">COMP ${esc(s)}</div>`;});
+  (day.a||[]).forEach(a=>{inner+=`<span class="badge abs ${absClass(a)}">${esc(a)}</span>`;});
+  if(day.sej===2) inner+='<span class="badge sejn">SÉJOUR+NUITÉE</span>';
+  else if(day.sej) inner+='<span class="badge sej">SÉJOUR</span>';
+  if(day.ast) inner+='<span class="badge ast">AST</span>';
+  (day.n||[]).forEach(n=>{inner+=`<span class="badge note">${esc(n)}</span>`;});
+  return inner;
+}
+function buildWeeks(from,to){
+  const iso=d=>d.toISOString().slice(0,10);
+  let d0=new Date(from+'T12:00:00');
+  d0.setDate(d0.getDate()-((d0.getDay()+6)%7)); // recale au lundi
+  const end=new Date(to+'T12:00:00');
+  const JN=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+  let h='';
+  while(d0<=end){
+    const days=[];
+    for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d.getDate()+i);days.push(d);}
+    const fin=days[6];
+    h+=`<div class="wkpage"><h2>Planning NORIA — semaine du ${d0.toLocaleDateString('fr-FR')} au ${fin.toLocaleDateString('fr-FR')}</h2><table><tr><th style="width:120px">Salarié</th>`;
+    days.forEach((d,i)=>{
+      const key=iso(d);
+      const cls=FERIES.has(key)?'fer':(i>=5?'we':'');
+      h+=`<th class="${cls}">${JN[i]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</th>`;
+    });
+    h+='<th style="width:46px">Total h</th></tr>';
+    state.filter(e=>isVisible(e)&&actifPeriode(e,iso(d0),iso(fin))).forEach(emp=>{
+      let tot=0;
+      h+=`<tr><td class="nm">${esc(emp.nom)} ${esc(emp.prenom)}</td>`;
+      days.forEach((d,i)=>{
+        const key=iso(d);
+        const day=emp.days[key]||{};
+        tot+=dayHours(day);
+        const cls=FERIES.has(key)?'fer':(i>=5?'we':'');
+        h+=`<td class="${cls}">${cellHTML(day)}</td>`;
+      });
+      h+=`<td class="tot">${fmtH(Math.round(tot*100)/100)}</td></tr>`;
+    });
+    h+='</table></div>';
+    d0.setDate(d0.getDate()+7);
+  }
+  return h;
+}
+function cellHTMLSimple(day){
+  if(!day) return '';
+  if(isAbsent(day)) return '<span style="color:#999">—</span>'; // absence : ni motif ni détail, données RH non affichées
+  let inner='';
+  (day.s||[]).forEach(s=>{inner+=`<div class="slot ${slotClass(s)}">${esc(s)}</div>`;});
+  (day.u||[]).forEach(s=>{inner+=`<div class="slot urg">URG ${esc(s)}</div>`;});
+  (day.c||[]).forEach(s=>{inner+=`<div class="slot comp">COMP ${esc(s)}</div>`;});
+  if(day.sej===2) inner+='<span class="badge sejn">SÉJOUR+NUITÉE</span>';
+  else if(day.sej) inner+='<span class="badge sej">SÉJOUR</span>';
+  return inner;
+}
+function buildWeeksSimple(from,to){
+  const iso=d=>d.toISOString().slice(0,10);
+  let d0=new Date(from+'T12:00:00');
+  d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const end=new Date(to+'T12:00:00');
+  const JN=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+  let h='';
+  while(d0<=end){
+    const days=[];
+    for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d.getDate()+i);days.push(d);}
+    const fin=days[6];
+    h+=`<div class="wkpage"><h2>Planning équipe — semaine du ${d0.toLocaleDateString('fr-FR')} au ${fin.toLocaleDateString('fr-FR')} <span style="font-weight:normal;font-size:11px;color:#888">(document d'affichage — sans détail RH)</span></h2><table><tr><th style="width:120px">Salarié</th>`;
+    days.forEach((d,i)=>{
+      const key=iso(d);
+      const cls=FERIES.has(key)?'fer':(i>=5?'we':'');
+      h+=`<th class="${cls}">${JN[i]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</th>`;
+    });
+    h+='</tr>';
+    state.filter(e=>isVisible(e)&&actifPeriode(e,iso(d0),iso(fin))).forEach(emp=>{
+      h+=`<tr><td class="nm">${esc(emp.nom)} ${esc(emp.prenom)}</td>`;
+      days.forEach((d,i)=>{
+        const key=iso(d);
+        const day=emp.days[key]||{};
+        const cls=FERIES.has(key)?'fer':(i>=5?'we':'');
+        h+=`<td class="${cls}">${cellHTMLSimple(day)}</td>`;
+      });
+      h+='</tr>';
+    });
+    h+='</table></div>';
+    d0.setDate(d0.getDate()+7);
+  }
+  return h;
+}
+function fillReleveSelects(){
+  const se=document.getElementById('prRelEmp');
+  se.innerHTML='<option value="-1">— Tous les salariés (actifs sur la période) —</option>'+state.map((e,i)=>`<option value="${i}">${esc(e.nom)} ${esc(e.prenom)}</option>`).join('');
+  const opts=MOIS.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
+  document.getElementById('prRelFrom').innerHTML=opts; document.getElementById('prRelTo').innerHTML=opts;
+  document.getElementById('prRelFrom').value=mois; document.getElementById('prRelTo').value=mois;
+}
+function buildReleve(ei,mkFrom,mkTo){
+  const JN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  const i0=MOIS.findIndex(m=>m[0]===mkFrom), i1=MOIS.findIndex(m=>m[0]===mkTo);
+  const emps = ei>=0 ? [state[ei]] : state;
+  let h='';
+  for(let mi=i0;mi<=i1;mi++){
+    const mk=MOIS[mi][0], lab=MOIS[mi][1];
+    emps.forEach(emp=>{
+      if(!actifMois(emp,mk)) return;
+      const c=counters(emp,mk), a=annuel(emp,mk), absOK=joursAbsDecomptes(emp), rhR=rhDates(emp,datesOf(mk));
+      h+=`<div class="rel"><h2>Relevé d'heures — ${esc(lab)}</h2>
+      <div class="sub"><b>${esc(emp.nom)} ${esc(emp.prenom)}</b> · matricule ${esc(emp.mat||'—')} · ${esc(emp.service)} · ${emp.forfait?'forfait jours':fmtH(emp.base)+' h/semaine'} — SCOP NORIA, Maison CSH — édité le ${new Date().toLocaleDateString('fr-FR')}</div>
+      <table><tr><th style="width:92px">Date</th><th>Créneaux planifiés</th><th style="width:52px">Heures</th><th style="width:48px">dont urg.</th><th style="width:48px">dont compl.</th><th style="width:48px">Nuit 21h-6h</th><th style="width:110px">Absence / séjour</th><th style="width:36px">AST</th></tr>`;
+      for(const d of datesOf(mk)){
+        const day=emp.days[d]||{}; const dt=new Date(d+'T12:00:00'), wd=dt.getDay();
+        const hc=!inContrat(emp,d); const cls=FERIES.has(d)?'fer':(wd===0||wd===6?'we':'');
+        const hh=hc?0:dayHours(day), urg=hc?0:dayUrg(day), comp=hc?0:dayComp(day), hn=hc?0:dayNightH(day);
+        let abs=(day.a||[]).join(' / '); if(abs&&!absOK.has(d)&&absType(day)==='cp') abs+=' (non décompté)';
+        if(rhR.has(d)) abs=(abs?abs+' · ':'')+'RH';
+        if(day.sej===2) abs=(abs?abs+' · ':'')+'Séjour + nuitée'; else if(day.sej) abs=(abs?abs+' · ':'')+'Séjour';
+        const sl=[...(day.s||[]).map(x=>esc(x)),...(day.u||[]).map(x=>'<b style="color:#C05000">URG '+esc(x)+'</b>'),...(day.c||[]).map(x=>'<b style="color:#0E7490">COMP '+esc(x)+'</b>')].join('  ');
+        h+=`<tr class="${cls}"><td class="l">${JN[wd].slice(0,3)}. ${d.slice(8)}/${d.slice(5,7)}${FERIES.has(d)?' <i>férié</i>':''}</td><td class="l">${hc?'<i style="color:#999">hors contrat</i>':sl}</td><td>${hh?fmtH(hh):''}</td><td>${urg?fmtH(urg):''}</td><td>${comp?fmtH(comp):''}</td><td>${hn?fmtH(hn):''}</td><td class="l">${esc(abs)}</td><td>${day.ast&&!hc?'AST':''}</td></tr>`;
+      }
+      h+=`<tr class="tot"><td class="l">TOTAL ${esc(lab)}</td><td class="l">${c.nuits} nuit(s) · ${c.sej+c.sejn} séjour(s)${c.sejn?' dont '+c.sejn+' avec nuitée':''}</td><td>${fmtH(c.h)}</td><td>${fmtH(c.urg)}</td><td>${fmtH(c.comp)}</td><td>${fmtH(c.hn)}</td><td class="l">CP ${c.cp} · arrêt ${c.arret} · form. ${c.formation} · RCN ${c.rcnp} · autre ${c.autre}</td><td>${c.ast}</td></tr></table>`;
+      h+=`<table class="cumul"><tr><th colspan="6">Compteurs cumulés depuis le 01/07/2026 (arrêtés à fin ${esc(lab)})</th></tr>
+      <tr><td class="l">Heures réalisées (hors urgence)</td><td><b>${fmtH(a.real)}</b></td><td class="l">Absences valorisées</td><td>${fmtH(a.valorise)} h</td><td class="l">Théorique</td><td>${emp.forfait?'—':fmtH(a.theorique)+' h'}</td></tr>
+      <tr><td class="l">Écart annualisation</td><td><b>${emp.forfait?'—':(a.ecart>0?'+':'')+fmtH(a.ecart)+' h'}</b></td><td class="l">RCN acquis / pris / restant</td><td>${(emp.forfait||isDirection(emp))?'—':fmtH(a.rcn)+' / '+fmtH(a.rcnPrisH)+' / <b>'+fmtH(a.rcnRest)+'</b> h'}</td><td class="l">Nuits</td><td>${a.nuits}</td></tr>
+      <tr><td class="l">CP N-1 restants</td><td><b>${fmtH(a.cpN1Rest)}</b> j</td><td class="l">CP N restants (acquis ${fmtH(a.cpAcq)} j)</td><td><b>${fmtH(a.cpNRest)}</b> j</td><td class="l">RTT restants</td><td>${fmtH(a.rttRest)} j</td></tr></table>
+      <div style="font-size:9px;color:#777;margin-top:6px">Heures d'urgence : payées en supplémentaires ; heures complémentaires (temps partiel) : payées à part ; les deux sont exclues de l'annualisation. Nuit 21h-9h = 12 h. Séjour = 12 h forfait. CP et RCN décomptés en jours ouvrés. Document d'information issu du planning NORIA ; les bulletins de paie font foi.</div>
+      <div class="sig"><div>Le salarié (date, signature)</div><div>La direction (date, signature)</div></div></div>`;
+    });
+  }
+  return h || '<div class="rel">Aucun salarié actif sur la période choisie.</div>';
+}
+document.getElementById('btnPrint').onclick=()=>{
+  fillReleveSelects();
+  // pré-remplir avec le mois affiché
+  const nd=MOIS.find(m=>m[0]===mois)[2];
+  document.getElementById('prFrom').value=mois+'-01';
+  document.getElementById('prTo').value=mois+'-'+String(nd).padStart(2,'0');
+  ovlPr.style.display='flex';
+};
+document.getElementById('prCancel').onclick=()=>ovlPr.style.display='none';
+ovlPr.addEventListener('click',e=>{if(e.target===ovlPr)ovlPr.style.display='none';});
+document.getElementById('prOk').onclick=()=>{
+  const mode=document.querySelector('input[name=prMode]:checked').value;
+  ovlPr.style.display='none';
+  if(mode==='mois'){ if(vue!=='planning'){vue='planning';render();} window.print(); return; }
+  let ps=document.getElementById('pageStyle');
+  if(!ps){ps=document.createElement('style');ps.id='pageStyle';document.head.appendChild(ps);}
+  if(mode==='releve'){
+    const ei=+document.getElementById('prRelEmp').value, f=document.getElementById('prRelFrom').value, t=document.getElementById('prRelTo').value;
+    if(t<f){alert('Le mois de fin est avant le mois de début.');return;}
+    document.getElementById('printZone').innerHTML=buildReleve(ei,f,t);
+    document.body.classList.add('pw');
+    ps.textContent='@media print{@page{size:A4 portrait;margin:10mm}}';
+    setTimeout(()=>{window.print();},50);
+    return;
+  }
+  const from=document.getElementById('prFrom').value, to=document.getElementById('prTo').value;
+  if(!from||!to||to<from){alert('Période invalide.');return;}
+  document.getElementById('printZone').innerHTML= mode==='simple' ? buildWeeksSimple(from,to) : buildWeeks(from,to);
+  document.body.classList.add('pw');
+  ps.textContent='@media print{@page{size:A4 landscape;margin:10mm}}';
+  setTimeout(()=>{window.print();},50);
+};
+window.addEventListener('afterprint',()=>{
+  document.body.classList.remove('pw');
+  document.getElementById('printZone').innerHTML='';
+  const ps=document.getElementById('pageStyle'); if(ps)ps.textContent='';
+});
+document.getElementById('btnCsv').onclick=()=>{
+  if(vue==='annualisation'){
+    const lab=MOIS.find(m=>m[0]===mois)[1];
+    const nf=v=>String(Math.round(v*100)/100).replace('.',',');
+    let csv='﻿Annualisation cumul 01/07/2026 -> fin '+lab+' – NORIA CSH\r\n';
+    csv+='Matricule;Nom;Prénom;Régime;Base hebdo (h);Heures réalisées;Absences valorisées (h);Fériés chômés (j);Total crédité (h);Théorique cumulé (h);Écart (h);RCN acquis (h);RCN pris (j);RCN pris (h);RCN restant (h);Nuits (nb);CP posés (j);CP N-1 au 30/06 (j);CP N-1 restants (j);CP N au 30/06 (j);CP N acquis NORIA (j);CP N restants (j);Total CP restants (j);RTT 30/06 (j);RTT restants (j)\r\n';
+    state.forEach(emp=>{
+      const a=annuel(emp,mois);
+      csv+=[emp.mat?'="'+emp.mat+'"':'',emp.nom,emp.prenom,emp.forfait?'Forfait jours':'Heures',nf(emp.base),nf(a.real),nf(a.valorise),a.ferChome,nf(a.credit),emp.forfait?'':nf(a.theorique),emp.forfait?'':nf(a.ecart),emp.forfait?'':nf(a.rcn),a.rcnp,emp.forfait?'':nf(a.rcnPrisH),emp.forfait?'':nf(a.rcnRest),a.nuits,a.cp,nf(+emp.cpN1||0),nf(a.cpN1Rest),nf(+emp.cpN||0),nf(a.cpAcq),nf(a.cpNRest),nf(a.cpRest),nf(emp.rtt0),nf(a.rttRest)].join(';')+'\r\n';
+    });
+    csv+='\r\nCompteur d\'heures démarré à 0 au 01/07/2026 (soldes antérieurs non repris). CP : les jours posés consomment d\'abord N-1 puis N ; bascule N -> N-1 au 1er janvier.\r\n';
+    dl(csv,'Annualisation_NORIA_'+mois+'.csv','text/csv;charset=utf-8');
+    return;
+  }
+  const lab=MOIS.find(m=>m[0]===mois)[1];
+  const nf=v=>String(Math.round(v*100)/100).replace('.',',');
+  let csv='﻿EVP '+lab+' – NORIA CSH (généré le '+new Date().toLocaleDateString('fr-FR')+')\r\n';
+  csv+='Matricule;Service;Nom;Prénom;Heures travaillées;dont urgence (h);dont complémentaires (h);dont dimanches (h);dont fériés (h);Heures de nuit 21h-6h;RCN acquis 7% (h);RCN pris (j);Nuits (nb);Séjours (j);Séjours avec nuitée = prime (j);Congés payés (j);Arrêt (j);Formation (j);Autre absence (j);Astreintes (j)\r\n';
+  const tot={h:0,urg:0,comp:0,dim:0,fer:0,hn:0,rcn:0,rcnp:0,nuits:0,sej:0,sejn:0,cp:0,arret:0,formation:0,autre:0,ast:0};
+  state.forEach(emp=>{
+    if(!datesOf(mois).some(d=>inContrat(emp,d))) return;   // pas sous contrat ce mois-ci : hors extraction
+    const c=counters(emp,mois);
+    Object.keys(tot).forEach(k=>tot[k]+=c[k]);
+    csv+=[emp.mat?'="'+emp.mat+'"':'',emp.service,emp.nom,emp.prenom,nf(c.h),nf(c.urg),nf(c.comp),nf(c.dim),nf(c.fer),nf(c.hn),nf(c.rcn),c.rcnp,c.nuits,c.sej,c.sejn,c.cp,c.arret,c.formation,c.autre,c.ast].join(';')+'\r\n';
+  });
+  csv+=['','TOTAL','','',nf(tot.h),nf(tot.urg),nf(tot.comp),nf(tot.dim),nf(tot.fer),nf(tot.hn),nf(tot.rcn),tot.rcnp,tot.nuits,tot.sej,tot.sejn,tot.cp,tot.arret,tot.formation,tot.autre,tot.ast].join(';')+'\r\n';
+  dl(csv,'EVP_NORIA_'+mois+'.csv','text/csv;charset=utf-8');
+};
+/* ---------- contrôle avant paie ---------- */
+let kRows=[];
+function slotBounds(s){
+  const m=SLOT_RE.exec(s); if(!m) return null;
+  const a=+m[1]+m[2]/60; let b=+m[3]+m[4]/60;
+  if(m[1]==='00'&&m[2]==='00'&&m[3]==='24') return [0,24];
+  if(+m[3]===24) return [a,24];
+  return [a, b>a?b:b+24];
+}
+/* ---------- couverture (présence continue au LVA) ---------- */
+function fmtHeure(h){
+  h=Math.max(0,Math.min(24,h));
+  let hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  if(mm===60){mm=0;hh++;}
+  if(hh>=24) return '24:00';
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+function dayIntervals(emp,d){
+  const day=emp.days[d];
+  if(!day||isAbsent(day)||day.sej) return [];
+  return allSlots(day).map(slotBounds).filter(Boolean);
+}
+function couvertureJour(d){
+  // fusionne les créneaux de tous les salariés (y compris masqués de l'affichage) pour repérer
+  // les plages horaires de la journée où personne n'est planifié.
+  const prev=new Date(d+'T12:00:00'); prev.setDate(prev.getDate()-1);
+  const dp=prev.toISOString().slice(0,10);
+  let raw=[], hasSej=false;
+  state.forEach(emp=>{
+    const day=emp.days[d];
+    if(day&&day.sej&&!isAbsent(day)) hasSej=true;
+    dayIntervals(emp,d).forEach(([a,b])=>{ raw.push([Math.max(0,a),Math.min(24,b)]); });
+    dayIntervals(emp,dp).forEach(([a,b])=>{ if(b>24) raw.push([0,Math.min(24,b-24)]); });
+  });
+  raw=raw.filter(([a,b])=>b>a).sort((x,y)=>x[0]-y[0]);
+  const merged=[];
+  raw.forEach(iv=>{
+    if(merged.length&&iv[0]<=merged[merged.length-1][1]+1e-9) merged[merged.length-1][1]=Math.max(merged[merged.length-1][1],iv[1]);
+    else merged.push([iv[0],iv[1]]);
+  });
+  const gaps=[]; let cursor=0;
+  merged.forEach(([a,b])=>{ if(a>cursor+1/60) gaps.push([cursor,a]); cursor=Math.max(cursor,b); });
+  if(cursor<24-1/60) gaps.push([cursor,24]);
+  return {hasSej,gaps};
+}
+function controle(mk){
+  const R=[];
+  const add=(grav,sal,date,msg)=>R.push({grav,sal,date,msg});
+  const nd=MOIS.find(m=>m[0]===mk)[2];
+  const dts=datesOf(mk);
+  dts.forEach(d=>{
+    const {hasSej,gaps}=couvertureJour(d);
+    if(hasSej) return; // séjour = forfait sans horaires détaillés, vérification non fiable ce jour-là
+    gaps.filter(([a,b])=>b-a>=0.25).forEach(([a,b])=>{
+      add('COUVERTURE','— Ensemble de l\'équipe —',d,`Aucun salarié planifié de ${fmtHeure(a)} à ${fmtHeure(b)}`);
+    });
+  });
+  state.forEach(emp=>{
+    const nm=`${emp.nom} ${emp.prenom}`;
+    // paramétrage
+    if(!emp.mat) add('BLOQUANT',nm,'','Matricule manquant — la RH ne pourra pas rapprocher la ligne');
+    if(!emp.ctype) add('À vérifier',nm,'','Type de contrat non renseigné');
+    if(emp.ctype==='CDD'&&!emp.cfin) add('À vérifier',nm,'','CDD sans date de fin');
+    // jours planifiés hors période de contrat (avant le début ou après le terme), y compris dans le mois du terme
+    const frDate=s=>s.split('-').reverse().join('/');
+    const horsContrat=dts.filter(d=>emp.days[d]&&((emp.cfin&&d>emp.cfin)||(emp.cdeb&&d<emp.cdeb)));
+    if(horsContrat.length){
+      const apercu=horsContrat.slice(0,4).map(frDate).join(', ')+(horsContrat.length>4?`, +${horsContrat.length-4} autre(s)`:'');
+      const borne=emp.cfin&&horsContrat.some(d=>d>emp.cfin)?`terminé le ${frDate(emp.cfin)}`:`débutant le ${frDate(emp.cdeb||'')}`;
+      add('BLOQUANT',nm,horsContrat[0],`${horsContrat.length} jour(s) planifié(s) hors contrat (${borne}) : ${apercu} — à retirer avant l'extraction`);
+    }
+    let hMois=0, jours=0, absJ=0, mixte=0, hMixte=0;
+    dts.forEach(d=>{
+      const day=emp.days[d]; if(!day) return;
+      jours++;
+      const ab=isAbsent(day);
+      if(ab){
+        absJ++;
+        if((day.s&&day.s.length)||(day.u&&day.u.length)){
+          mixte++;
+          let h=0; allSlots(day).forEach(s=>{const b=slotBounds(s); if(b)h+=b[1]-b[0];});
+          hMixte+=h;
+        }
+        return;
+      }
+      hMois+=dayHours(day);
+      // créneaux invalides
+      allSlots(day).forEach(s=>{ if(!SLOT_RE.test(s)) add('BLOQUANT',nm,d,`Créneau non reconnu « ${s} » — 0 h comptée`); });
+      // chevauchement + total > 24 h
+      const iv=allSlots(day).map(slotBounds).filter(Boolean).sort((a,b)=>a[0]-b[0]);
+      let tot=0; iv.forEach(x=>tot+=x[1]-x[0]);
+      if(tot>24.001) add('BLOQUANT',nm,d,`${fmtH(Math.round(tot*100)/100)} h sur la journée (> 24 h)`);
+      for(let i=1;i<iv.length;i++) if(iv[i][0]<iv[i-1][1]-1e-9) add('BLOQUANT',nm,d,'Créneaux qui se chevauchent — heures comptées deux fois');
+      // repos quotidien
+      const nx=new Date(d+'T12:00:00'); nx.setDate(nx.getDate()+1);
+      const nk=nx.toISOString().slice(0,10); const nday=emp.days[nk];
+      if(iv.length&&nday&&!isAbsent(nday)&&!nday.sej){
+        const iv2=allSlots(nday).map(slotBounds).filter(Boolean);
+        if(iv2.length){
+          const fin=Math.max(...iv.map(x=>x[1]));
+          const deb=Math.min(...iv2.map(x=>x[0]))+24;
+          if(deb-fin<11-1e-9) add('LÉGAL',nm,d,`Repos quotidien ${fmtH(Math.round((deb-fin)*10)/10)} h < 11 h avant la reprise du ${nk.slice(8)}`);
+        }
+      }
+    });
+    if(mixte) add('À vérifier',nm,'',`${mixte} jour(s) avec absence ET créneaux : ${fmtH(Math.round(hMixte*10)/10)} h neutralisées (l'absence prime). Effacer les créneaux si l'absence est confirmée`);
+    const jCm=dts.filter(d=>inContrat(emp,d)).length;
+    if(!jours&&emp.ctype!==''&&jCm>0) add('À vérifier',nm,'',`Aucun jour saisi sur ${mk} — sortir ce salarié de l'extraction ?`);
+    // semaines > 48 h (maximum absolu ; les semaines jusqu'à 48 h sont admises chez NORIA)
+    let d0=new Date(dts[0]+'T12:00:00'); d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+    while(d0.toISOString().slice(0,10)<=dts[nd-1]){
+      let t=0, dedans=false;
+      for(let i=0;i<7;i++){
+        const dd=new Date(d0); dd.setDate(dd.getDate()+i);
+        const k=dd.toISOString().slice(0,10);
+        if(k>=dts[0]&&k<=dts[nd-1]) dedans=true;
+        t+=dayHours(emp.days[k]||{});
+      }
+      if(dedans&&t>48.001) add('LÉGAL',nm,d0.toISOString().slice(0,10),`Semaine à ${fmtH(Math.round(t*10)/10)} h — dépasse le maximum absolu de 48 h`);
+      d0.setDate(d0.getDate()+7);
+    }
+    // repos hebdomadaire : 2 jours consécutifs sans service par semaine civile entièrement sous contrat
+    { let l=lundiDe(dts[0]);
+      while(l<=dts[nd-1]){
+        const x=new Date(l+'T12:00:00'); x.setDate(x.getDate()+6); const dim=isoJ(x);
+        if(inContrat(emp,l)&&inContrat(emp,dim)&&l>=dts[0]){
+          const r=rhSemaine(emp,l);
+          if(!r.ok) add('À vérifier',nm,l,r.manuel?`Semaine avec ${r.days.length} RH forcé(s) au lieu de 2`:`Pas de 2 jours de repos consécutifs cette semaine (${r.days.length} jour(s) libre(s)) — repos hebdomadaire à vérifier`);
+        }
+        x.setDate(x.getDate()+1); l=isoJ(x);
+      }
+    }
+    // écart au contrat
+    if(jours&&!emp.forfait){
+      const c=counters(emp,mk);
+      const jC=dts.filter(d=>inContrat(emp,d)).length;
+      const th=emp.base*jC/7;
+      const val=(c.cp+c.arret+c.formation+c.autre)*(emp.base/5);
+      const ec=c.h+val-th;
+      if(jC&&Math.abs(ec)>25) add('À vérifier',nm,'',`Écart de ${ec>0?'+':''}${fmtH(Math.round(ec*10)/10)} h par rapport au contrat (${emp.base} h/sem.${jC<nd?', '+jC+' j sous contrat ce mois':''}) — saisie incomplète ?`);
+    }
+  });
+  return R;
+}
+function openControle(mk){
+  const lab=MOIS.find(m=>m[0]===mk)[1];
+  mois=mk; sel.value=mk;
+  kRows=controle(mk);
+  const ordre={'COUVERTURE':-1,'BLOQUANT':0,'LÉGAL':1,'À vérifier':2};
+  kRows.sort((a,b)=>ordre[a.grav]-ordre[b.grav]||a.sal.localeCompare(b.sal));
+  const nb=g=>kRows.filter(r=>r.grav===g).length;
+  document.getElementById('kTitle').textContent=`Contrôle avant paie — ${lab}`;
+  let h=`<div style="margin-bottom:10px">
+    <span style="background:#8a1414;color:#fff;padding:3px 8px;border-radius:4px;font-weight:bold">${nb('COUVERTURE')} trou(s) de couverture</span>
+    <span style="background:#F4B6B6;color:#8a1414;padding:3px 8px;border-radius:4px;font-weight:bold;margin-left:6px">${nb('BLOQUANT')} bloquant(s)</span>
+    <span style="background:#FFE0B2;color:#B45309;padding:3px 8px;border-radius:4px;font-weight:bold;margin-left:6px">${nb('LÉGAL')} alerte(s) durée du travail</span>
+    <span style="background:#E2EFDA;color:#274e13;padding:3px 8px;border-radius:4px;font-weight:bold;margin-left:6px">${nb('À vérifier')} à vérifier</span></div>`;
+  if(!kRows.length) h+='<div style="color:#1D6F42;font-weight:bold">Aucune anomalie détectée : l\'extraction peut partir en paie.</div>';
+  else{
+    h+='<table style="border-collapse:collapse;width:100%"><tr><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Gravité</th><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Salarié</th><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Date</th><th style="text-align:left;padding:4px;border-bottom:2px solid #ccc">Constat</th></tr>';
+    kRows.forEach(r=>{
+      const col=r.grav==='COUVERTURE'?'#fff':(r.grav==='BLOQUANT'?'#8a1414':(r.grav==='LÉGAL'?'#B45309':'#274e13'));
+      const bg=r.grav==='COUVERTURE'?'background:#8a1414':'';
+      h+=`<tr style="${bg}"><td style="padding:3px;border-bottom:1px solid #eee;color:${col};font-weight:bold;white-space:nowrap">${r.grav}</td><td style="padding:3px;border-bottom:1px solid #eee;color:${r.grav==='COUVERTURE'?'#fff':'inherit'}">${esc(r.sal)}</td><td style="padding:3px;border-bottom:1px solid #eee;white-space:nowrap;color:${r.grav==='COUVERTURE'?'#fff':'inherit'}">${r.date?r.date.split('-').reverse().join('/'):''}</td><td style="padding:3px;border-bottom:1px solid #eee;color:${r.grav==='COUVERTURE'?'#fff':'inherit'}">${esc(r.msg)}</td></tr>`;
+    });
+    h+='</table>';
+  }
+  h+='<div style="font-size:10px;color:#888;margin-top:10px">« Couverture » signale un moment de la journée sans aucun salarié planifié (hors journées de séjour, non vérifiables). « Bloquant » empêche un traitement correct en paie. « Durée du travail » signale un dépassement des seuils légaux (48 h absolu par semaine, 11 h de repos quotidien) — les semaines jusqu\'à 48 h sont admises et ne déclenchent aucune alerte — les régimes dérogatoires (permanents de lieu de vie art. L.433-1 CASF, forfaits jours) ne sont pas soumis à ces seuils : ignorez l\'alerte pour eux. Ce contrôle est une aide au pilotage, il ne remplace pas la validation d\'Olym\'Paie.</div>';
+  document.getElementById('kBody').innerHTML=h;
+  document.getElementById('ovlK').style.display='flex';
+  render();
+}
+document.getElementById('btnCtrl').onclick=()=>openControle(mois);
+document.getElementById('kClose').onclick=()=>document.getElementById('ovlK').style.display='none';
+document.getElementById('ovlK').addEventListener('click',e=>{if(e.target.id==='ovlK')document.getElementById('ovlK').style.display='none';});
+document.getElementById('kCsv').onclick=()=>{
+  let csv='﻿Contrôle avant paie – '+MOIS.find(m=>m[0]===mois)[1]+' – NORIA CSH\r\nGravité;Salarié;Date;Constat\r\n';
+  kRows.forEach(r=>{csv+=[r.grav,r.sal,r.date?r.date.split('-').reverse().join('/'):'',r.msg.replace(/;/g,',')].join(';')+'\r\n';});
+  dl(csv,'Controle_paie_NORIA_'+mois+'.csv','text/csv;charset=utf-8');
+};
+
+/* ---------- export absences RH ---------- */
+/* périodes d'absence consécutives regroupées (partagé entre l'export Absences et l'export EVP) */
+function absPeriodes(mk){
+  const rows=[];
+  state.forEach(emp=>{
+    let cur=null; const ok=joursAbsDecomptes(emp);
+    const flush=()=>{if(cur){rows.push({emp,motif:cur.motif,start:cur.start,end:cur.end,n:cur.n,nd:cur.nd});cur=null;}};
+    for(const d of datesOf(mk)){
+      if(!inContrat(emp,d)){flush();continue;}
+      const day=emp.days[d];
+      const motif=(day&&day.a&&day.a.length)?day.a.join(' / '):null;
+      if(motif&&cur&&cur.motif===motif){cur.end=d;cur.n++;cur.nd+=ok.has(d)?1:0;}
+      else{flush();if(motif)cur={motif,start:d,end:d,n:1,nd:ok.has(d)?1:0};}
+    }
+    flush();
+  });
+  return rows;
+}
+const frCsvDate=d=>{const[y,m,j]=d.split('-');return j+'/'+m+'/'+y;};
+document.getElementById('btnAbs').onclick=()=>{
+  const lab=MOIS.find(m=>m[0]===mois)[1];
+  const rows=absPeriodes(mois);
+  if(!rows.length){alert('Aucune absence sur '+lab+'.');return;}
+  let csv='﻿Absences '+lab+' – NORIA CSH\r\n';
+  csv+='Matricule;Motif arrêt;Date de début;Date de fin;Nb de jours calendaires;Jours décomptés (hors 2 RH/semaine)\r\n';
+  rows.forEach(r=>{csv+=[r.emp.mat?'="'+r.emp.mat+'"':'',r.motif,frCsvDate(r.start),frCsvDate(r.end),r.n,r.nd].join(';')+'\r\n';});
+  dl(csv,'Absences_NORIA_'+mois+'.csv','text/csv;charset=utf-8');
+};
+
+document.getElementById('btnJson').onclick=()=>dl(JSON.stringify({emps:state,templates,journal}),'sauvegarde_planning_noria_'+new Date().toISOString().slice(0,10)+'.json','application/json');
+document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);
+    const st=Array.isArray(o)?o:o.emps;
+    if(!Array.isArray(st)||!st.length||!st[0].nom)throw 0;
+    if(typeof pushBackup==='function') pushBackup(true);
+    state=applyDefaults(st);
+    if(o.templates){templates=o.templates;saveT();}
+    if(o.journal && Array.isArray(o.journal)) journal=o.journal;
+    logAction('Sauvegarde importée ('+st.length+' salarié(s)'+(o.templates?', '+o.templates.length+' modèle(s)':'')+')');
+    save();render();alert('Sauvegarde importée ('+st.length+' salariés'+(o.templates?', '+o.templates.length+' modèles':'')+').');
+  }catch(_){alert('Fichier invalide.');}};
+  r.readAsText(f); e.target.value='';
+};
+/* ---------- filtre salariés affichés ---------- */
+const fPanel=document.getElementById('filtrePanel');
+function renderFiltre(){
+  let h='<div class="pbtns"><button id="fAll">Tous</button><button id="fNone">Aucun</button></div>';
+  state.forEach((emp,ei)=>{
+    if(!actifMois(emp,mois)) return;
+    h+=`<label><input type="checkbox" data-ei="${ei}" ${isVisible(emp)?'checked':''}> ${esc(emp.nom)} ${esc(emp.prenom)}</label>`;
+  });
+  const sortis=state.filter(e=>!actifMois(e,mois)).length;
+  if(sortis) h+=`<div style="font-size:10px;color:#888;margin-top:6px;border-top:1px solid #eee;padding-top:4px">${sortis} salarié(s) hors contrat sur ce mois, masqué(s) automatiquement.</div>`;
+  fPanel.innerHTML=h;
+  fPanel.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{
+    const emp=state[+cb.dataset.ei];
+    if(cb.checked) delete emp.hide; else emp.hide=1;
+    save(); if(vue==='planning') renderPlanning();
+  }));
+  document.getElementById('fAll').onclick=()=>{state.forEach(e=>delete e.hide);save();renderFiltre();render();};
+  document.getElementById('fNone').onclick=()=>{state.forEach(e=>e.hide=1);save();renderFiltre();render();};
+}
+document.getElementById('btnFiltre').onclick=(e)=>{
+  e.stopPropagation();
+  if(fPanel.style.display==='none'){renderFiltre();fPanel.style.display='block';}
+  else fPanel.style.display='none';
+};
+document.addEventListener('click',e=>{
+  if(!fPanel.contains(e.target) && e.target.id!=='btnFiltre') fPanel.style.display='none';
+});
+
+/* ---------- dérouler un cycle ---------- */
+const ovlC=document.getElementById('ovlC');
+document.getElementById('btnCycle').onclick=()=>{
+  const sel=document.getElementById('cEmp');
+  sel.innerHTML=state.map((e,i)=>`<option value="${i}">${esc(e.nom)} ${esc(e.prenom)}</option>`).join('');
+  ovlC.style.display='flex';
+};
+document.getElementById('cCancel').onclick=()=>ovlC.style.display='none';
+ovlC.addEventListener('click',e=>{if(e.target===ovlC)ovlC.style.display='none';});
+document.getElementById('cOk').onclick=()=>{
+  const ei=+document.getElementById('cEmp').value;
+  const start=document.getElementById('cStart').value;
+  const weeks=+document.getElementById('cWeeks').value;
+  const until=document.getElementById('cUntil').value;
+  const over=document.getElementById('cOver').checked;
+  if(!start||!until){alert('Renseignez les dates.');return;}
+  if(until<=start){alert('La date de fin doit être après le début du cycle.');return;}
+  const d0=new Date(start+'T12:00:00');
+  if(d0.getDay()!==1 && !confirm('Le début du cycle n\'est pas un lundi. Continuer quand même ?')) return;
+  const emp=state[ei];
+  const len=weeks*7;
+  const iso=d=>d.toISOString().slice(0,10);
+  const cycle=[];
+  let vide=true;
+  for(let i=0;i<len;i++){
+    const d=new Date(d0); d.setDate(d.getDate()+i);
+    const day=emp.days[iso(d)];
+    cycle.push(day?JSON.parse(JSON.stringify(day)):null);
+    if(day) vide=false;
+  }
+  if(vide){alert('Le cycle source est vide : remplissez d\'abord les semaines du '+start+' dans la grille.');return;}
+  let n=0, i=len;
+  while(true){
+    const d=new Date(d0); d.setDate(d.getDate()+i);
+    const key=iso(d);
+    if(key>until || key>DMAX) break;
+    if(key>='2026-07-01'){
+      const src=cycle[i%len];
+      if(over || !emp.days[key]){
+        if(src) {emp.days[key]=JSON.parse(JSON.stringify(src)); n++;}
+        else if(over && emp.days[key]) {delete emp.days[key]; n++;}
+      }
+    }
+    i++;
+  }
+  logAction(n+' jours mis à jour pour '+emp.nom+' '+emp.prenom+' (cycle de '+weeks+' semaine(s) répété jusqu\'au '+until+')');
+  save(); ovlC.style.display='none'; render();
+  alert(n+' jours mis à jour pour '+emp.nom+' '+emp.prenom+' (cycle de '+weeks+' semaine(s) répété jusqu\'au '+until+').');
+};
+
+/* ---------- modèles de planning type ---------- */
+const TKEY='noria_templates_v1';
+let templates=(()=>{try{const r=localStorage.getItem(TKEY);if(r)return JSON.parse(r);}catch(e){}return [];})();
+function saveT(){try{localStorage.setItem(TKEY,JSON.stringify(templates));}catch(e){}}
+const ovlT=document.getElementById('ovlT');
+const isoD=d=>d.toISOString().slice(0,10);
+function empOptions(sel){sel.innerHTML=state.map((e,i)=>`<option value="${i}">${esc(e.nom)} ${esc(e.prenom)}</option>`).join('');}
+function renderTplList(){
+  const el=document.getElementById('tplList');
+  if(!templates.length){el.innerHTML='<div style="font-size:12px;color:#999">Aucun modèle enregistré pour l\'instant.</div>';}
+  else{
+    el.innerHTML=templates.map((t,i)=>{
+      const njours=t.days.filter(d=>d).length;
+      return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid #eee">
+        <b style="flex:1">${esc(t.name)}</b><span style="color:#777">${t.weeks} sem. · ${njours} jours actifs</span>
+        <button class="delbtn" data-i="${i}">Suppr.</button></div>`;
+    }).join('');
+    el.querySelectorAll('.delbtn').forEach(b=>b.addEventListener('click',()=>{
+      if(confirm('Supprimer le modèle « '+templates[+b.dataset.i].name+' » ?')){
+        templates.splice(+b.dataset.i,1);saveT();renderTplList();fillApplyTpl();
+      }
+    }));
+  }
+}
+function fillApplyWeeks(){
+  const sel=document.getElementById('tApplyTpl');
+  const wsel=document.getElementById('tApplyWeek');
+  const t=templates[+sel.value];
+  const n=t?t.weeks:1;
+  wsel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">semaine ${i+1}</option>`).join('');
+}
+function fillApplyTpl(){
+  document.getElementById('tApplyTpl').innerHTML=templates.map((t,i)=>`<option value="${i}">${esc(t.name)} (${t.weeks} sem.)</option>`).join('')||'<option value="">— aucun modèle —</option>';
+  fillApplyWeeks();
+  document.getElementById('tApplyTpl').onchange=fillApplyWeeks;
+}
+document.getElementById('btnTpl').onclick=()=>{
+  empOptions(document.getElementById('tSrcEmp'));
+  empOptions(document.getElementById('tApplyEmp'));
+  renderTplList();fillApplyTpl();
+  ovlT.style.display='flex';
+};
+document.getElementById('tClose').onclick=()=>ovlT.style.display='none';
+ovlT.addEventListener('click',e=>{if(e.target===ovlT)ovlT.style.display='none';});
+document.getElementById('tCreate').onclick=()=>{
+  const name=document.getElementById('tName').value.trim();
+  const ei=+document.getElementById('tSrcEmp').value;
+  const start=document.getElementById('tSrcStart').value;
+  const weeks=+document.getElementById('tSrcWeeks').value;
+  if(!name){alert('Donnez un nom au modèle.');return;}
+  if(!start){alert('Indiquez le lundi de départ des semaines sources.');return;}
+  const d0=new Date(start+'T12:00:00');
+  if(d0.getDay()!==1 && !confirm('La date de départ n\'est pas un lundi. Continuer ?'))return;
+  const emp=state[ei], days=[];
+  let vide=true;
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(d0);d.setDate(d.getDate()+i);
+    const day=emp.days[isoD(d)];
+    days.push(day?JSON.parse(JSON.stringify(day)):null);
+    if(day)vide=false;
+  }
+  if(vide){alert('Les semaines sources sont vides dans la grille.');return;}
+  templates.push({name,weeks,days});
+  saveT();document.getElementById('tName').value='';renderTplList();fillApplyTpl();
+};
+document.getElementById('tApply').onclick=()=>{
+  if(!templates.length){alert('Créez d\'abord un modèle.');return;}
+  const t=templates[+document.getElementById('tApplyTpl').value];
+  const emp=state[+document.getElementById('tApplyEmp').value];
+  const start=document.getElementById('tApplyStart').value;
+  const until=document.getElementById('tApplyUntil').value;
+  const over=document.getElementById('tApplyOver').checked;
+  if(!t||!start||!until){alert('Renseignez le modèle et les dates.');return;}
+  if(until<start){alert('Date de fin avant la date de début.');return;}
+  const d0=new Date(start+'T12:00:00');
+  if(d0.getDay()!==1 && !confirm('La date de début n\'est pas un lundi : le modèle sera calé sur ce jour comme « jour 1 ». Continuer ?'))return;
+  const len=t.weeks*7;
+  const offset=(+document.getElementById('tApplyWeek').value-1||0)*7;
+  let n=0,i=0;
+  while(true){
+    const d=new Date(d0);d.setDate(d.getDate()+i);
+    const key=isoD(d);
+    if(key>until||key>DMAX)break;
+    if(key>='2026-07-01'){
+      const src=t.days[(i+offset)%len];
+      if(over||!emp.days[key]){
+        if(src){emp.days[key]=JSON.parse(JSON.stringify(src));n++;}
+        else if(over&&emp.days[key]){delete emp.days[key];n++;}
+      }
+    }
+    i++;
+  }
+  logAction('Modèle « '+t.name+' » appliqué à '+emp.nom+' '+emp.prenom+' : '+n+' jours mis à jour');
+  save();render();
+  alert('Modèle « '+t.name+' » appliqué à '+emp.nom+' '+emp.prenom+' : '+n+' jours mis à jour.');
+};
+
+/* ---------- copier / coller ---------- */
+const ovlP=document.getElementById('ovlP');
+document.getElementById('btnCopy').onclick=()=>{
+  empOptions(document.getElementById('pSrcEmp'));
+  empOptions(document.getElementById('pDstEmp'));
+  ovlP.style.display='flex';
+};
+document.getElementById('pCancel').onclick=()=>ovlP.style.display='none';
+ovlP.addEventListener('click',e=>{if(e.target===ovlP)ovlP.style.display='none';});
+document.getElementById('pOk').onclick=()=>{
+  const src=state[+document.getElementById('pSrcEmp').value];
+  const dst=state[+document.getElementById('pDstEmp').value];
+  const from=document.getElementById('pFrom').value, to=document.getElementById('pTo').value;
+  const start=document.getElementById('pDstStart').value;
+  const over=document.getElementById('pOver').checked;
+  if(!from||!to||!start){alert('Renseignez les trois dates.');return;}
+  if(to<from){alert('Période source invalide.');return;}
+  const dF=new Date(from+'T12:00:00'), dT=new Date(to+'T12:00:00'), dS=new Date(start+'T12:00:00');
+  const len=Math.round((dT-dF)/86400000)+1;
+  let n=0;
+  for(let i=0;i<len;i++){
+    const sd=new Date(dF);sd.setDate(sd.getDate()+i);
+    const dd=new Date(dS);dd.setDate(dd.getDate()+i);
+    const dkey=isoD(dd);
+    if(dkey>DMAX||dkey<'2026-07-01')continue;
+    const day=src.days[isoD(sd)];
+    if(over||!dst.days[dkey]){
+      if(day){dst.days[dkey]=JSON.parse(JSON.stringify(day));n++;}
+      else if(over&&dst.days[dkey]){delete dst.days[dkey];n++;}
+    }
+  }
+  logAction(n+' jours collés depuis '+src.nom+' '+src.prenom+' vers '+dst.nom+' '+dst.prenom+' à partir du '+start);
+  save();ovlP.style.display='none';render();
+  alert(n+' jours collés vers '+dst.nom+' '+dst.prenom+' à partir du '+start+'.');
+};
+
+/* ---------- gérer les salariés ---------- */
+const ovlG=document.getElementById('ovlG');
+let gDel=[];
+function renderGest(){
+  gDel=[];
+  const CT=['','CDI','CDD','Apprentissage','Intérim','Stage'];
+  let h='<tr><th style="font-size:11px">Matricule</th><th style="font-size:11px">Nom</th><th style="font-size:11px">Prénom</th><th style="font-size:11px">Service</th><th style="font-size:11px">Base h</th><th style="font-size:11px">Contrat</th><th style="font-size:11px">Début</th><th style="font-size:11px">Fin</th><th></th></tr>';
+  state.forEach((emp,ei)=>{
+    const opts=CT.map(t=>`<option value="${t}" ${emp.ctype===t?'selected':''}>${t||'—'}</option>`).join('');
+    h+=`<tr data-ei="${ei}"><td><input class="gmat" value="${esc(emp.mat||'')}" placeholder="000000"></td><td><input class="gnom" value="${esc(emp.nom)}"></td><td><input class="gpre" value="${esc(emp.prenom)}"></td><td><input class="gsvc" value="${esc(emp.service)}"></td><td><input class="gbase" type="number" step="0.5" value="${emp.base}"></td><td><select class="gct" style="font:inherit;padding:3px;border:1px solid #bbb;border-radius:3px">${opts}</select></td><td><input class="gdeb" type="date" value="${esc(emp.cdeb||'')}" style="width:118px"></td><td><input class="gfin" type="date" value="${esc(emp.cfin||'')}" style="width:118px"></td><td><button class="delbtn">Suppr.</button></td></tr>`;
+  });
+  document.getElementById('gestTable').innerHTML=h;
+  document.getElementById('gestTable').querySelectorAll('.delbtn').forEach(b=>b.addEventListener('click',()=>{
+    const tr=b.closest('tr');
+    const emp=state[+tr.dataset.ei];
+    if(confirm('Supprimer '+emp.nom+' '+emp.prenom+' et tout son planning ?')){
+      gDel.push(+tr.dataset.ei); tr.style.display='none';
+    }
+  }));
+}
+document.getElementById('btnGest').onclick=()=>{renderGest();ovlG.style.display='flex';};
+document.getElementById('gCancel').onclick=()=>ovlG.style.display='none';
+ovlG.addEventListener('click',e=>{if(e.target===ovlG)ovlG.style.display='none';});
+document.getElementById('gAdd').onclick=()=>{
+  state.push({service:'Équipe Éducative (CSH)',nom:'NOUVEAU',prenom:'Salarié',days:{},base:35,forfait:0,cp0:0,rtt0:0,mat:'',ctype:'',cdeb:'',cfin:''});
+  renderGest();
+};
+document.getElementById('gOk').onclick=()=>{
+  document.getElementById('gestTable').querySelectorAll('tr[data-ei]').forEach(tr=>{
+    if(tr.style.display==='none') return;
+    const emp=state[+tr.dataset.ei];
+    emp.mat=tr.querySelector('.gmat').value.trim();
+    emp.nom=tr.querySelector('.gnom').value.trim()||emp.nom;
+    emp.prenom=tr.querySelector('.gpre').value.trim();
+    emp.service=tr.querySelector('.gsvc').value.trim();
+    const b=parseFloat(tr.querySelector('.gbase').value); if(!isNaN(b)&&b>0) emp.base=b;
+    emp.ctype=tr.querySelector('.gct').value;
+    emp.cdeb=tr.querySelector('.gdeb').value;
+    emp.cfin=tr.querySelector('.gfin').value;
+  });
+  const delNames=gDel.map(i=>state[i].nom+' '+state[i].prenom);
+  gDel.sort((a,b)=>b-a).forEach(i=>state.splice(i,1));
+  logAction(delNames.length? delNames.length+' salarié(s) supprimé(s) ('+delNames.join(', ')+'), fiches mises à jour':'Fiches salariés mises à jour');
+  save(); ovlG.style.display='none'; render();
+};
+
+document.getElementById('btnReset').onclick=()=>{
+  if(confirm('Écraser toutes les modifications et revenir à l\'export Kelio du 23/06/2026 ?')){
+    if(typeof pushBackup==='function') pushBackup(true);
+    state=applyDefaults(JSON.parse(JSON.stringify(KELIO)));
+    logAction('Réinitialisation à l\'export Kelio du 23/06/2026');
+    save(); render();
+  }
+};
+
+/* ---------- MODE EN LIGNE : Microsoft 365 (connexion MSAL + fichier SharePoint via Graph) ---------- */
+const M365={clientId:'5e8dbf2f-d12e-4040-83bf-217758cd4034',tenant:'scop-noria.fr',driveId:'b!KbsWO8wsVUSCQAvtfsYM1zlCxcJts-NIkYh1K-EYeymVtMjGHlP5S4KvEh1chsPO',itemId:'01M6NBFJBKUCBMUWJ5RZA2Y3JYDVMF4G6R',scopes:['Files.ReadWrite.All']};
+const ONLINE = location.protocol==='http:'||location.protocol==='https:';
+const GRAPH='https://graph.microsoft.com/v1.0/drives/'+M365.driveId+'/items/'+M365.itemId;
+let msalApp=null, account=null, srvTag='', srvTimer=null, srvBusy=false, srvAgain=false, srvRetry=false;
+function loginMsg(t){document.getElementById('loginMsg').textContent=t||'';}
+function showLogin(on){
+  document.getElementById('loginOvl').style.display=on?'flex':'none';
+  document.getElementById('loginBtn').style.display=on?'inline-block':'none';
+}
+function wipeLocal(){
+  try{[LSKEY,JKEY,TKEY,BKEY,'noria_editor'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+}
+async function getToken(){
+  try{ return (await msalApp.acquireTokenSilent({scopes:M365.scopes,account})).accessToken; }
+  catch(e){
+    if(e instanceof msal.InteractionRequiredAuthError && navigator.onLine){
+      await msalApp.acquireTokenRedirect({scopes:M365.scopes,account});
+    }
+    throw e;
+  }
+}
+async function gfetch(url,opt){
+  const t=await getToken(); opt=opt||{};
+  opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+  opt.cache='no-store';
+  return fetch(url,opt);
+}
+function hhmm(d){return new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+async function srvLoad(initial){
+  if(!ONLINE||!account||srvBusy||srvAgain||srvRetry) return;
+  if(!initial&&modalOpen()) return;
+  try{
+    const r=await gfetch(GRAPH);
+    if(r.status===403||r.status===404){ cloudMsg('⛔ Ce compte n\'a pas accès au fichier du planning dans SharePoint',false); return; }
+    if(!r.ok) throw new Error(r.status);
+    const it=await r.json();
+    if(!initial && it.eTag===srvTag) return;
+    const r2=await fetch(it['@microsoft.graph.downloadUrl'],{cache:'no-store'});
+    if(!r2.ok) throw new Error(r2.status);
+    const o=await r2.json();
+    if(srvBusy||srvAgain||srvRetry) return;            // une saisie est partie entre-temps
+    if(!initial&&modalOpen()) return;
+    const st=Array.isArray(o)?o:o.emps;
+    if(!Array.isArray(st)||!st.length||!st[0].nom){ cloudMsg('⚠ Fichier SharePoint illisible',false); return; }
+    state=applyDefaults(st);
+    if(o.templates){templates=o.templates;saveT();}
+    if(o.journal && Array.isArray(o.journal)){journal=o.journal;saveJ();}
+    const first=!srvTag; srvTag=it.eTag;
+    try{localStorage.setItem(LSKEY,JSON.stringify(state));}catch(e){}
+    render();
+    const who=(o.meta&&o.meta.by)||(it.lastModifiedBy&&it.lastModifiedBy.user&&it.lastModifiedBy.user.displayName)||'?';
+    cloudMsg(first?'☁ Synchronisé avec SharePoint à '+hhmm(Date.now()):'☁ Mis à jour par '+who+' à '+hhmm(it.lastModifiedDateTime||Date.now()),true);
+  }catch(e){ cloudMsg(navigator.onLine?'☁ SharePoint injoignable — nouvel essai automatique':'Hors connexion — dernière version connue',false); }
+}
+async function srvSave(){
+  if(!ONLINE||!account) return;
+  if(!srvTag||!state.length){ cloudMsg('⚠ Non enregistré — planning pas encore chargé depuis SharePoint',false); return; }
+  if(srvBusy){ srvAgain=true; return; }
+  srvBusy=true; srvAgain=false; srvRetry=false;
+  try{
+    const r=await gfetch(GRAPH+'/content',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':srvTag},
+      body:JSON.stringify({emps:state,templates,journal,meta:{by:editorName(),at:new Date().toISOString()}})});
+    if(r.status===412||r.status===409){
+      srvBusy=false; srvAgain=false; srvRetry=false;
+      await srvLoad(true);
+      cloudMsg('⚠ Modifié entre-temps par un collègue — planning rechargé',false);
+      alert('Le planning a été modifié par un collègue juste avant votre enregistrement.\nIl vient d\'être rechargé : vérifiez et refaites votre dernière saisie.');
+      return;
+    }
+    if(!r.ok) throw new Error(r.status);
+    const it=await r.json(); srvTag=it.eTag;
+    cloudMsg('☁ Enregistré dans SharePoint à '+hhmm(Date.now()),true);
+  }catch(e){ srvRetry=true; cloudMsg('⚠ Enregistrement impossible — nouvel essai automatique',false); }
+  srvBusy=false;
+  if(srvAgain) srvSave();
+}
+function srvTick(){
+  if(document.hidden||!account) return;
+  if(srvRetry&&!srvBusy) srvSave(); else srvLoad(false);
+}
+function m365Logout(){
+  if(!confirm('Se déconnecter ? Les données du planning seront effacées de cet appareil.')) return;
+  wipeLocal();
+  if(msalApp&&account) msalApp.logoutRedirect({account,postLogoutRedirectUri:location.origin+location.pathname});
+  else location.reload();
+}
+async function m365Start(){
+  document.getElementById('btnCloud').style.display='none';
+  document.getElementById('btnReset').style.display='none';
+  document.getElementById('mLogout').onclick=m365Logout;
+  const bl=document.createElement('button'); bl.textContent='⎋ Déconnexion'; bl.onclick=m365Logout;
+  document.getElementById('btnReset').after(bl);
+  document.getElementById('loginBtn').onclick=()=>{
+    loginMsg('Redirection vers Microsoft…');
+    msalApp.loginRedirect({scopes:M365.scopes,prompt:'select_account'}).catch(e=>loginMsg('Erreur : '+(e.errorMessage||e.message||e)));
+  };
+  if(typeof msal==='undefined'){ loginMsg('Connexion Microsoft indisponible. Vérifiez le réseau puis rechargez la page.'); return; }
+  let err='';
+  try{
+    msalApp=new msal.PublicClientApplication({
+      auth:{clientId:M365.clientId,authority:'https://login.microsoftonline.com/'+M365.tenant,redirectUri:location.origin+location.pathname.replace(/[^/]*$/,'')},
+      cache:{cacheLocation:'localStorage'}});
+    await msalApp.initialize();
+    const r=await msalApp.handleRedirectPromise();
+    account=(r&&r.account)||msalApp.getAllAccounts()[0]||null;
+  }catch(e){ err='Erreur de connexion : '+(e.errorMessage||e.message||e); }
+  if(!account){
+    wipeLocal(); state=[]; journal=[]; templates=[]; render();
+    showLogin(true); loginMsg(err);
+    return;
+  }
+  document.getElementById('mWho').textContent='Connecté : '+(account.name||account.username||'');
+  showLogin(false);
+  await srvLoad(true);
+  srvTimer=setInterval(srvTick,15000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) srvTick(); });
+  window.addEventListener('online',srvTick);
+}
+if(ONLINE && 'serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+/* ---------- fichier partagé (dossier OneDrive/SharePoint synchronisé) ---------- */
+let fsHandle=null, fsPending=null, fsLastMod=0, fsWriting=false;
+const cloudStatus=document.getElementById('cloudStatus');
+function cloudMsg(t,ok){cloudStatus.textContent=t;cloudStatus.style.color=ok?'#2a7d2a':'#B45309';
+  const m=document.getElementById('mStatus'); if(m){m.textContent=t;m.style.color=ok?'#2a7d2a':'#B45309';}}
+const idb={db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('noria_fs',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+    r.onsuccess=()=>{idb.db=r.result;res();};r.onerror=()=>rej();});},
+  get(k){return new Promise(res=>{try{const t=idb.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null);}catch(e){res(null);}});},
+  set(k,v){return new Promise(res=>{try{const t=idb.db.transaction('kv','readwrite').objectStore('kv').put(v,k);t.onsuccess=res;t.onerror=res;}catch(e){res();}});}
+};
+function editorName(){
+  if(ONLINE && account) return ((account.name||account.username||'?').trim().split(/\s+/)[0])||'?';
+  let n='';
+  try{n=localStorage.getItem('noria_editor')||'';}catch(e){}
+  if(!n){n=(prompt('Votre prénom (pour tracer qui modifie le planning partagé) :')||'?').trim()||'?';
+    try{localStorage.setItem('noria_editor',n);}catch(e){}}
+  return n;
+}
+async function writeShared(){
+  if(!fsHandle||fsWriting)return;
+  fsWriting=true;
+  try{
+    const w=await fsHandle.createWritable();
+    await w.write(JSON.stringify({emps:state,templates,journal,meta:{by:editorName(),at:new Date().toISOString()}}));
+    await w.close();
+    const f=await fsHandle.getFile(); fsLastMod=f.lastModified;
+    cloudMsg('☁ Synchronisé '+new Date().toLocaleTimeString('fr-FR'),true);
+  }catch(e){cloudMsg('☁ Écriture impossible — cliquez sur « Fichier partagé »',false);}
+  fsWriting=false;
+}
+function modalOpen(){
+  return document.getElementById('ovl').classList.contains('on')
+    || ['ovlG','ovlC','ovlT','ovlP'].some(id=>document.getElementById(id).style.display==='flex');
+}
+async function readShared(initial){
+  if(!fsHandle||fsWriting)return;
+  if(!initial&&modalOpen())return; // ne pas écraser pendant une saisie
+  try{
+    const f=await fsHandle.getFile();
+    if(!initial && f.lastModified<=fsLastMod)return;
+    const o=JSON.parse(await f.text());
+    const st=Array.isArray(o)?o:o.emps;
+    if(!Array.isArray(st)||!st.length||!st[0].nom)return;
+    state=applyDefaults(st);
+    if(o.templates){templates=o.templates;saveT();}
+    if(o.journal && Array.isArray(o.journal)) journal=o.journal;
+    fsLastMod=f.lastModified;
+    try{localStorage.setItem(LSKEY,JSON.stringify(state));}catch(e){}
+    render();
+    if(o.meta&&!initial)cloudMsg('☁ Mis à jour par '+esc(o.meta.by)+' à '+new Date(o.meta.at).toLocaleTimeString('fr-FR'),true);
+    if(initial)cloudMsg('☁ Fichier partagé connecté',true);
+  }catch(e){}
+}
+async function connectShared(){
+  if(!window.showOpenFilePicker){alert('Fonction disponible uniquement sur Chrome ou Edge (API d\'accès aux fichiers).');return;}
+  const ouvrir=confirm('OK = OUVRIR le fichier partagé existant (déjà créé par votre collègue)\nAnnuler = CRÉER un nouveau fichier partagé');
+  try{
+    if(ouvrir){
+      [fsHandle]=await showOpenFilePicker({types:[{description:'Planning NORIA',accept:{'application/json':['.json']}}]});
+      await readShared(true);
+    }else{
+      fsHandle=await showSaveFilePicker({suggestedName:'planning_noria_partage.json',types:[{description:'Planning NORIA',accept:{'application/json':['.json']}}]});
+      await writeShared();
+      cloudMsg('☁ Fichier partagé créé',true);
+    }
+    await idb.set('handle',fsHandle);
+  }catch(e){/* sélection annulée */}
+}
+document.getElementById('btnCloud').onclick=async()=>{
+  if(fsHandle){
+    if(confirm('Fichier partagé connecté. Le déconnecter ?')){fsHandle=null;await idb.set('handle',null);cloudMsg('',true);}
+    return;
+  }
+  if(fsPending){
+    const q=await fsPending.requestPermission({mode:'readwrite'});
+    if(q==='granted'){fsHandle=fsPending;fsPending=null;await readShared(true);return;}
+    fsPending=null;
+  }
+  connectShared();
+};
+(async()=>{
+  if(ONLINE){ await m365Start(); return; }
+  document.getElementById('loginOvl').style.display='none';
+  try{
+    await idb.open();
+    const h=await idb.get('handle');
+    if(h&&h.queryPermission){
+      const p=await h.queryPermission({mode:'readwrite'});
+      if(p==='granted'){fsHandle=h;readShared(true);}
+      else{fsPending=h;cloudMsg('☁ Cliquez sur « Fichier partagé » pour reconnecter',false);}
+    }
+  }catch(e){}
+  setInterval(()=>readShared(false),20000);
+})();
+function dl(content,name,type){
+  const b=new Blob([content],{type}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+/* handlers du mode téléphone */
+document.getElementById('mContent').addEventListener('click',e=>{
+  const r=e.target.closest('.mrow[data-e]'); if(!r) return;
+  const ei=+r.dataset.e; if(!state[ei]) return;
+  openModal(ei,r.dataset.d);
+});
+document.getElementById('mToday').onclick=()=>{ mDay=todayKey(); renderMob(); window.scrollTo(0,0); };
+(function(){ // glisser à gauche / à droite pour changer de jour (ou de semaine)
+  let x0=null,y0=null; const el=document.getElementById('mContent');
+  el.addEventListener('touchstart',e=>{ if(e.touches.length===1){x0=e.touches[0].clientX;y0=e.touches[0].clientY;} },{passive:true});
+  el.addEventListener('touchend',e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(Math.abs(dx)>70 && Math.abs(dy)<45) decale(dx<0?1:-1); },{passive:true});
+})();
+/* saisie rapide : créneaux les plus utilisés + copie de la veille */
+function chipsModal(ei,d){
+  const box=document.getElementById('mChips'); if(!box) return; box.innerHTML='';
+  if(!MOB.matches) return;
+  const freq={}; state.forEach(e=>{ for(const k in (e.days||{})){ (e.days[k].s||[]).forEach(s=>{freq[s]=(freq[s]||0)+1;}); } });
+  const top=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,6);
+  const put=v=>{ const ins=[0,1,2].map(i=>document.getElementById('s'+i)); const cible=ins.find(i=>!i.value.trim())||ins[0]; cible.value=v; cible.classList.remove('bad'); };
+  top.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>put(s); box.appendChild(b); });
+  const p=new Date(d+'T12:00:00'); p.setDate(p.getDate()-1); const veille=(state[ei].days||{})[p.toISOString().slice(0,10)];
+  if(veille && veille.s && veille.s.length){ const b=document.createElement('button'); b.type='button'; b.className='alt'; b.textContent='↺ Comme la veille';
+    b.onclick=()=>{ [0,1,2].forEach(i=>{document.getElementById('s'+i).value=veille.s[i]||'';}); }; box.appendChild(b); }
+}
+document.getElementById('mPrev').onclick=()=>decale(-1);
+document.getElementById('mNext').onclick=()=>decale(1);
+document.getElementById('mDateInput').onchange=e=>{ if(e.target.value){mDay=e.target.value;renderMob();} };
+document.getElementById('mEmp').onchange=e=>{ mFiltre=+e.target.value; renderMob(); };
+document.getElementById('mSem').onclick=()=>{ mMode = mMode==='jour'?'semaine':'jour'; renderMob(); };
+document.getElementById('mAll').onclick=()=>{ mFiltre=-1; renderMob(); };
+(function initMob(){
+  const t=new Date(); const k=t.toISOString().slice(0,10);
+  mDay = (k>='2026-07-01'&&k<=DMAX) ? k : '2026-07-01';
+})();
+
+render();
+setMob();
+</script>
+</body>
+</html>
